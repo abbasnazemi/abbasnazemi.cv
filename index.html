@@ -61,8 +61,8 @@
   h2[id], div[id] { scroll-margin-top:84px; }
   .flash { border-color:#38b6ff !important; box-shadow:0 0 0 1px #38b6ff, 0 0 24px rgba(56,182,255,.35); transition:border-color .4s ease, box-shadow .4s ease; }
   .box, .card { transition:border-color .8s ease, box-shadow .8s ease, transform .3s ease; }
-  @keyframes logoIn { from { opacity:0; transform:translateY(14px) scale(.96); } to { opacity:1; transform:none; } }
-  .logo { animation:logoIn 1.1s cubic-bezier(.22,.61,.36,1) both; }
+  @keyframes logoIn { from { opacity:0; filter:blur(10px) brightness(1.6); } to { opacity:1; filter:none; } }
+  .logo { animation:logoIn 1.6s cubic-bezier(.22,.61,.36,1) both; }
 </style>
 </head>
 <body>
@@ -74,6 +74,7 @@
   <h1>ARTMAN STUDIO</h1>
   <div class="line"></div>
   <p class="slogan">Where ideas take shape</p>
+  <p style="text-align:center;color:#93a7c9;font-size:14px;letter-spacing:.08em;margin-top:2px">Make a wish. We shape it.</p>
   <p class="tag">A design studio by Abbas Nazemi<br>Original designs, made to be used.</p>
 </header>
 <main>
