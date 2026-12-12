@@ -101,7 +101,7 @@
       </div>
     </div>
     <div class="box"><b>How licensing works.</b> You license the design files; you print and sell the physical cutters in your own shop, with no limit on quantity and no expiry. The STL files themselves may not be resold, shared or given away, and the designs may not be claimed as your own. A free test sample is available before you buy, so you can check print quality on your own printer first.</div>
-    <div class="box"><b id="custom">Custom designs.</b> Need a shape your customers keep asking for? Send a sketch or a reference photo and it is designed as a production-ready cutter file in your size range — from <b class="price-note">30 USDT</b>.</div>
+    <div class="box" id="custom"><b>Custom designs.</b> Need a shape your customers keep asking for? Send a sketch or a reference photo and it is designed as a production-ready cutter file in your size range — from <b class="price-note">30 USDT</b>.</div>
     <h2 id="how">How ordering works</h2>
 <div class="box" style="text-align:left">
 <p><span style="color:#2ee6a8;font-weight:700">1.</span> Message us on WhatsApp or email and tell us which package you want — or send a sketch for a custom design.</p>
@@ -120,10 +120,14 @@ document.querySelectorAll('h2,.card,.box,.contact,.name').forEach(el=>{el.classL
 document.querySelectorAll('.menu a').forEach(a=>a.addEventListener('click',()=>{document.querySelector('.menu').classList.remove('open');document.querySelector('.menu-btn').classList.remove('open')}));
 </script>
 <script>
-document.querySelectorAll('.menu a[href^="#"]').forEach(a=>a.addEventListener('click',()=>{
+document.querySelectorAll('.menu a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{
  const t=document.querySelector(a.getAttribute('href')); if(!t) return;
- setTimeout(()=>{ let el=t; if(!el.classList.contains('box')&&!el.classList.contains('card')){ const n=el.nextElementSibling; if(n&&(n.classList.contains('box')||n.classList.contains('card'))) el=n; }
- el.classList.add('flash'); setTimeout(()=>el.classList.remove('flash'),2200); },650);
+ e.preventDefault();
+ let box=null;
+ if(t.classList.contains('box')||t.classList.contains('card')) box=t;
+ else { const n=t.nextElementSibling; if(n&&(n.classList.contains('box')||n.classList.contains('card'))) box=n; }
+ (box||t).scrollIntoView({behavior:'smooth',block:'center'});
+ if(box){ setTimeout(()=>{box.classList.add('flash'); setTimeout(()=>box.classList.remove('flash'),2200);},650); }
 }));
 </script>
 </body>
