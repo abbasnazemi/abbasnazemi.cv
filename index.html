@@ -61,6 +61,8 @@
   h2[id], div[id] { scroll-margin-top:84px; }
   .flash { border-color:#38b6ff !important; box-shadow:0 0 0 1px #38b6ff, 0 0 24px rgba(56,182,255,.35); transition:border-color .4s ease, box-shadow .4s ease; }
   .box, .card { transition:border-color .8s ease, box-shadow .8s ease, transform .3s ease; }
+  @keyframes logoIn { from { opacity:0; transform:translateY(14px) scale(.96); } to { opacity:1; transform:none; } }
+  .logo { animation:logoIn 1.1s cubic-bezier(.22,.61,.36,1) both; }
 </style>
 </head>
 <body>
