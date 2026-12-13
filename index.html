@@ -71,6 +71,10 @@
   h2 { letter-spacing:-.02em; }
   .card, .box { border:1px solid rgba(255,255,255,.08); background:rgba(255,255,255,.03); }
   body { letter-spacing:-.01em; }
+  @keyframes cometIn { from { opacity:0; clip-path:inset(0 0 0 100%); transform:translateX(30px); } to { opacity:1; clip-path:inset(0 0 0 0); transform:none; } }
+  @keyframes drawUp { from { opacity:0; clip-path:inset(100% 0 0 0); } to { opacity:1; clip-path:inset(0 0 0 0); } }
+  @keyframes drawDown { from { opacity:0; clip-path:inset(0 0 100% 0); } to { opacity:1; clip-path:inset(0 0 0 0); } }
+  @keyframes fallbackIn { to { opacity:1; } }
 </style>
 </head>
 <body>
@@ -79,9 +83,10 @@
 
 <header>
   <div style="position:relative;width:112px;height:96px;margin:0 auto">
-<img src="logo-blue.png" style="position:absolute;inset:0;width:112px;animation:pieceL .9s cubic-bezier(.22,.61,.36,1) both" alt="">
-<img src="logo-purple.png" style="position:absolute;inset:0;width:112px;animation:pieceR .9s cubic-bezier(.22,.61,.36,1) both" alt="">
-<img src="logo-green.png" style="position:absolute;inset:0;width:112px;animation:pieceG 1.1s cubic-bezier(.22,.61,.36,1) .15s both" alt="Artman Studio logo">
+<img class="logo-fallback" src="artman-logo.png" style="position:absolute;inset:0;width:112px;opacity:0;animation:fallbackIn .6s ease 2.2s both" alt="Artman Studio logo">
+<img src="logo-blue.png" style="position:absolute;inset:0;width:112px;animation:drawUp .7s cubic-bezier(.22,.61,.36,1) .55s both" alt="">
+<img src="logo-purple.png" style="position:absolute;inset:0;width:112px;animation:drawDown .7s cubic-bezier(.22,.61,.36,1) 1.15s both" alt="">
+<img src="logo-green.png" style="position:absolute;inset:0;width:112px;animation:cometIn .6s cubic-bezier(.22,.61,.36,1) both" alt="">
 </div>
   <h1>ARTMAN STUDIO</h1>
   <div class="line"></div>
