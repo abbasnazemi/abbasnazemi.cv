@@ -164,5 +164,10 @@ document.querySelectorAll('.menu a[href^="#"]').forEach(a=>a.addEventListener('c
  if(box){ setTimeout(()=>{box.classList.add('flash'); setTimeout(()=>box.classList.remove('flash'),2200);},650); }
 }));
 </script>
+<script>
+/* outside-close */
+document.addEventListener('click',e=>{const m=document.querySelector('.menu'),b=document.querySelector('.menu-btn');if(m.classList.contains('open')&&!m.contains(e.target)&&!b.contains(e.target)){m.classList.remove('open');b.classList.remove('open');}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.querySelector('.menu').classList.remove('open');document.querySelector('.menu-btn').classList.remove('open');}});
+</script>
 </body>
 </html>
