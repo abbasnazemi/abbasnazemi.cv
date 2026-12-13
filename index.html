@@ -67,6 +67,10 @@
   @keyframes pieceR { from { opacity:0; transform:translateX(26px); } to { opacity:1; transform:none; } }
   @keyframes pieceG { from { opacity:0; transform:translateX(-44px); } to { opacity:1; transform:none; } }
   @media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; } }
+  /* linear-adapt: hairline borders, surface ladder, tight tracking */
+  h2 { letter-spacing:-.02em; }
+  .card, .box { border:1px solid rgba(255,255,255,.08); background:rgba(255,255,255,.03); }
+  body { letter-spacing:-.01em; }
 </style>
 </head>
 <body>
