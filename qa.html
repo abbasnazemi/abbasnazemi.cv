@@ -99,7 +99,7 @@
 <div class="box" style="text-align:left"><label>Category<br><select id="cat" style="width:100%;padding:12px;margin:8px 0 16px;border-radius:10px"><option>Cutters</option><option>Art Clay</option><option>Metal Etching</option><option>Mirror Etching</option></select></label>
 <label>Your question<br><textarea id="q" rows="6" style="width:100%;padding:12px;margin:8px 0;border-radius:10px" placeholder="Write your question..."></textarea></label>
 <p style="color:#93a7c9">You can attach a photo, film or voice note in WhatsApp or email after sending.</p>
-<p style="text-align:center"><a class="hero-cta" id="send-wa" href="#">Send on WhatsApp</a> <a class="hero-cta" id="send-mail" href="#" style="background:#38b6ff">Send by Email</a></p></div></section>
+<p style="text-align:center"><a class="hero-cta" style="min-width:190px;text-align:center" id="send-wa" href="#">Send on WhatsApp</a> <a class="hero-cta" id="send-mail" href="#" style="background:#38b6ff;min-width:190px;text-align:center">Send by Email</a></p></div></section>
 <script>function upd(){const m='Hello Artman Studio, I have a question about '+document.getElementById('cat').value+': '+document.getElementById('q').value;document.getElementById('send-wa').href='https://wa.me/artman.studio.design?text='+encodeURIComponent(m);document.getElementById('send-mail').href='mailto:Artman.freelancer@gmail.com?subject='+encodeURIComponent('Question: '+document.getElementById('cat').value)+'&body='+encodeURIComponent(m)}document.getElementById('cat').onchange=upd;document.getElementById('q').oninput=upd;upd();</script></main>
 
 <footer>abbasnazemi.cv · © 2026 Artman Studio — Abbas Nazemi<br>Designs are licensed, not sold.</footer>
