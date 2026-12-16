@@ -88,11 +88,11 @@
   html { scroll-behavior:smooth; }
   img { user-select:none; -webkit-user-drag:none; }
   .hero-cta{display:inline-block;margin-top:20px;padding:12px 28px;border-radius:999px;background:#2ee6a8;color:#06281c;font-weight:600;text-decoration:none;min-height:44px}
-.design-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:24px}.design{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:14px;overflow:hidden;cursor:pointer}.design img{width:100%;aspect-ratio:1;object-fit:cover;display:block}.design span{display:flex;gap:8px;align-items:center;justify-content:center;padding:10px;font-weight:600}.design:has(input:checked){border-color:#2ee6a8;box-shadow:0 0 0 1px #2ee6a8}.basket{position:sticky;bottom:14px;display:flex;gap:14px;align-items:center;justify-content:center;margin-top:20px;padding:12px;background:rgba(10,18,40,.92);border:1px solid #26355e;border-radius:999px}.basket .hero-cta{margin:0;padding:10px 20px}.banner-grid{display:grid;grid-template-columns:1fr;gap:16px;margin-top:24px}.banner{position:relative;border-radius:18px;overflow:hidden;border:1px solid rgba(255,255,255,.12);text-decoration:none;color:#fff;min-height:190px;display:block}.banner img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;filter:brightness(.8)}.banner span{position:relative;display:flex;flex-direction:column;justify-content:center;height:100%;padding:22px;background:linear-gradient(90deg,rgba(5,10,22,.92),rgba(5,10,22,.35) 65%,transparent)}.banner b{font-size:22px}.banner small{color:#dbe6ff;margin-top:6px;line-height:1.6}.banner.inactive{cursor:default;opacity:.75}.banner.inactive img{filter:grayscale(1) brightness(.65)}</style>
+.design-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:24px}.design{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:14px;overflow:hidden;cursor:pointer}.design img{width:100%;aspect-ratio:1;object-fit:cover;display:block}.design span{display:flex;gap:8px;align-items:center;justify-content:center;padding:10px;font-weight:600}.design:has(input:checked){border-color:#2ee6a8;box-shadow:0 0 0 1px #2ee6a8}.basket{position:sticky;bottom:14px;display:flex;gap:14px;align-items:center;justify-content:center;margin-top:20px;padding:12px;background:rgba(10,18,40,.92);border:1px solid #26355e;border-radius:999px}.basket .hero-cta{margin:0;padding:10px 20px}.banner-grid{display:grid;grid-template-columns:1fr;gap:16px;margin-top:24px}.banner{position:relative;border-radius:18px;overflow:hidden;border:1px solid rgba(255,255,255,.12);text-decoration:none;color:#fff;min-height:190px;display:block}.banner img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;filter:brightness(.62)}.banner span{position:relative;display:flex;flex-direction:column;justify-content:center;height:100%;padding:22px;background:linear-gradient(90deg,rgba(5,10,22,.96),rgba(5,10,22,.55) 65%,rgba(5,10,22,.15))}.banner b{font-size:22px}.banner small{color:#dbe6ff;margin-top:6px;line-height:1.6}.banner.inactive{cursor:default;opacity:.75}.banner.inactive img{filter:grayscale(1) brightness(.65)}.banner b,.banner small{text-shadow:0 0 2px #000,1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000,0 2px 8px rgba(0,0,0,.9)}</style>
 </head>
 <body>
 <button class="menu-btn" onclick="const m=document.querySelector('.menu');const o=m.classList.toggle('open');this.classList.toggle('open',o);this.setAttribute('aria-expanded',o)" aria-label="Menu" aria-expanded="false" aria-controls="site-menu"><span></span><span></span><span></span></button>
-<nav class="menu" id="site-menu"><a href="cutters.html">Collection</a><a href="#packages">Packages</a><a href="#custom">Custom designs</a><a href="#how">Contact &amp; orders</a><a href="https://wa.me/artman.studio.design" target="_blank" rel="noopener" style="border-top:1px solid #26355e;margin-top:6px;padding-top:14px">WhatsApp: @artman.studio.design</a></nav>
+<nav class="menu" id="site-menu"><a href="cutters.html">Collection</a><a href="cutters.html#packages">Packages</a><a href="cutters.html#custom">Custom designs</a><a href="cutters.html#how">Contact &amp; orders</a><a href="https://wa.me/artman.studio.design" target="_blank" rel="noopener" style="border-top:1px solid #26355e;margin-top:6px;padding-top:14px">WhatsApp: @artman.studio.design</a></nav>
 
 <header>
   <div style="position:relative;width:112px;height:96px;margin:0 auto">
@@ -112,39 +112,8 @@
 <a class="banner" href="cutters.html"><img src="images/banner-cutters.jpg" alt="Clay cutters"><span><b>Clay Cutters &amp; Art Clay</b><small>34 original designs · STL licences · films and making, coming here</small></span></a>
 <div class="banner inactive"><img src="images/banner-etching.jpg" alt="Etching"><span><b>Etching</b><small>Metal etching files · mirror etching · training films — coming soon</small></span></div>
 </div></section>
-  <section>
-    <h2 id="packages">Licence Packages</h2>
-    <p class="sub">One licence covers one shop. Print and sell unlimited physical cutters made from the files.</p>
-    <div class="grid">
-      <div class="card">
-        <h3>Starter — Essentials</h3>
-        <div class="price">49 <small>USDT</small></div>
-        <p>11 essential designs, 36 STL files in multiple sizes. A small first step: print, test and sell before committing to the full catalogue. Credited toward the Full package within 90 days.</p>
-      </div>
-      <div class="card">
-        <h3>Signature</h3>
-        <div class="price">99 <small>USDT</small></div>
-        <p>23 signature designs, 33 STL files — the distinctive shapes customers ask for by name.</p>
-      </div>
-      <div class="card featured">
-        <span class="badge">Best value</span>
-        <h3>Full Catalogue + Tools</h3>
-        <div class="price">149 <small>USDT</small></div>
-        <p>All 34 designs plus the workshop tools pack — thickness guides and patterned slicer blades. 85 STL files in total.</p>
-      </div>
-    </div>
-    <div class="box"><b>How licensing works.</b> You license the design files; you print and sell the physical cutters in your own shop, with no limit on quantity and no expiry. The STL files themselves may not be resold, shared or given away, and the designs may not be claimed as your own. A free test sample is available before you buy, so you can check print quality on your own printer first.</div>
-    <div class="box" id="custom"><b>Custom designs.</b> Need a shape your customers keep asking for? Send a sketch or a reference photo and it is designed as a production-ready cutter file in your size range — from <b class="price-note">30 USDT</b>.</div>
-    <h2 id="how">How ordering works</h2>
-<div class="box" style="text-align:left">
-<p><span style="color:#2ee6a8;font-weight:700">1.</span> Message us on WhatsApp or email and tell us which package you want — or send a sketch for a custom design.</p>
-<p><span style="color:#2ee6a8;font-weight:700">2.</span> We confirm the details and send a written invoice.</p>
-<p><span style="color:#2ee6a8;font-weight:700">3.</span> Pay by USDT using the invoice details.</p>
-<p><span style="color:#2ee6a8;font-weight:700">4.</span> Your files arrive as a download link, with sizes, print guide and licence.</p>
-</div>
-<div class="contact" id="contact" style="line-height:1.45"><div style="margin-bottom:9px">Questions or orders:</div>WhatsApp: <a href="https://wa.me/artman.studio.design" target="_blank" rel="noopener" style="color:#2ee6a8;text-decoration:none">@artman.studio.design</a><br>Telegram: <a href="https://t.me/Artman_studio_design" target="_blank" rel="noopener" style="color:#2ee6a8;text-decoration:none">@Artman_studio_design</a> · <a href="https://t.me/ArtmanStudioOrdersBot" target="_blank" rel="noopener" style="color:#2ee6a8;text-decoration:none">Order bot</a><br>Email: <a href="mailto:Artman.freelancer@gmail.com">Artman.freelancer@gmail.com</a></div>
-  </section>
-</main>
+  
+<div class="contact">Questions or orders:<br>WhatsApp: <a href="https://wa.me/artman.studio.design">@artman.studio.design</a><br>Telegram: <a href="https://t.me/Artman_studio_design">@Artman_studio_design</a><br>Email: <a href="mailto:Artman.freelancer@gmail.com">Artman.freelancer@gmail.com</a></div></main>
 <div class="name" style="text-align:center;margin-top:34px;">Abbas Nazemi</div>
 <footer>abbasnazemi.cv · © 2026 Artman Studio — Abbas Nazemi<br>Designs are licensed, not sold.</footer>
 <script>
