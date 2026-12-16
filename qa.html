@@ -105,7 +105,7 @@
 <footer>abbasnazemi.cv · © 2026 Artman Studio — Abbas Nazemi<br>Designs are licensed, not sold.</footer>
 <script>
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
-document.querySelectorAll('h2,.card,.box,.contact,.name').forEach(el=>{el.classList.add('reveal');io.observe(el)});
+document.querySelectorAll('h2,.card,.box,.contact,.name,.banner,.design').forEach(el=>{el.classList.add('reveal');io.observe(el)});
 document.querySelectorAll('.menu a').forEach(a=>a.addEventListener('click',()=>{document.querySelector('.menu').classList.remove('open');document.querySelector('.menu-btn').classList.remove('open');document.querySelector('.menu-btn').setAttribute('aria-expanded','false')}));
 </script>
 <script>
