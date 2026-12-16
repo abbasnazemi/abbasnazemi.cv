@@ -40,7 +40,7 @@
   .box { background:rgba(255,255,255,.045); border:1px solid rgba(255,255,255,.09); border-radius:16px; padding:26px 24px; margin-top:24px; color:#c3cfe6; font-size:15px; line-height:1.85; }
   .box b { color:#2ee6a8; } .box b.price-note { color:#38b6ff; }
   .catalogue-note { text-align:center; color:#93a7c9; border:1px dashed rgba(255,255,255,.18); border-radius:16px; padding:34px 20px; margin-top:24px; font-size:15px; line-height:1.8; }
-  .contact { text-align:center; margin-top:26px; font-size:16px; line-height:2; }
+  .contact { text-align:center; margin-top:26px; font-size:16px; line-height:1; }
   .contact a { color:#2ee6a8; text-decoration:none; }
   footer { text-align:center; padding:26px 20px 34px; font-size:13px; color:#66799e; line-height:1.9; }
   .menu-btn { position:fixed; top:16px; left:16px; z-index:50; background:rgba(10,18,40,.85); border:1px solid #26355e; border-radius:10px; padding:10px 12px; cursor:pointer; }
@@ -92,21 +92,9 @@
 </head>
 <body>
 <button class="menu-btn" onclick="const m=document.querySelector('.menu');const o=m.classList.toggle('open');this.classList.toggle('open',o);this.setAttribute('aria-expanded',o)" aria-label="Menu" aria-expanded="false" aria-controls="site-menu"><span></span><span></span><span></span></button>
-<nav class="menu" id="site-menu"><a href="cutters.html">Collection</a><a href="cutters.html#packages">Packages</a><a href="cutters.html#custom">Custom designs</a><a href="cutters.html#how">Contact &amp; orders</a><a href="https://wa.me/artman.studio.design" target="_blank" rel="noopener" style="border-top:1px solid #26355e;margin-top:6px;padding-top:14px">WhatsApp: @artman.studio.design</a></nav>
+<nav class="menu" id="site-menu"><a href="index.html">Home</a><a href="cutters.html">Collection</a><a href="#packages">Packages</a><a href="#custom">Custom designs</a><a href="#how">Contact &amp; orders</a><a href="https://wa.me/artman.studio.design" target="_blank" rel="noopener" style="border-top:1px solid #26355e;margin-top:6px;padding-top:14px">WhatsApp: @artman.studio.design</a></nav>
 
-<header>
-  <div style="position:relative;width:112px;height:96px;margin:0 auto">
-<img class="logo-fallback" src="artman-logo.webp" style="position:absolute;inset:0;width:112px;opacity:0;animation:fallbackIn .4s ease 1.5s both" alt="">
-<img src="logo-blue.webp" style="position:absolute;inset:0;width:112px;animation:drawUp .47s cubic-bezier(.22,.61,.36,1) .37s both" alt="">
-<img src="logo-purple.webp" style="position:absolute;inset:0;width:112px;animation:drawDown .47s cubic-bezier(.22,.61,.36,1) .77s both" alt="">
-<img src="logo-green.webp" style="position:absolute;inset:0;width:112px;animation:cometIn .4s cubic-bezier(.22,.61,.36,1) both" alt="">
-</div>
-  <h1>ARTMAN STUDIO</h1>
-  <div class="line"></div>
-  <p class="slogan">Where ideas take shape</p>
-  <p style="text-align:center;margin:4px 0 0"><span style="display:inline-block;border:1px solid rgba(46,230,168,.45);color:#2ee6a8;border-radius:999px;padding:4px 16px;font-size:13px;letter-spacing:.12em">MAKE A WISH · WE SHAPE IT</span></p><p style="text-align:center"><a class="hero-cta" href="https://wa.me/artman.studio.design">Start on WhatsApp</a></p>
-  <p class="tag">A design studio by Abbas Nazemi<br>Original designs, made to be used.</p>
-</header>
+<a href="index.html" style="position:absolute;top:14px;right:16px;display:flex;align-items:center;gap:8px;text-decoration:none;color:#fff"><img src="artman-logo.png" style="width:34px" alt=""><span style="letter-spacing:.22em;font-size:12px">ARTMAN STUDIO</span></a><div style="height:54px"></div>
 <main>
   <section><h2>Etching</h2><p class="sub">Metal etching files, mirror etching and training films will live here.<br>Coming soon.</p><p style="text-align:center"><a class="hero-cta" href="index.html">Back to home</a></p></section>
   <section>
@@ -130,7 +118,7 @@
         <p>All 34 designs plus the workshop tools pack — thickness guides and patterned slicer blades. 85 STL files in total.</p>
       </div>
     </div>
-    <div class="box"><b>How licensing works.</b> You license the design files; you print and sell the physical cutters in your own shop, with no limit on quantity and no expiry. The STL files themselves may not be resold, shared or given away, and the designs may not be claimed as your own. A free test sample is available before you buy, so you can check print quality on your own printer first.</div>
+    
     <div class="box" id="custom"><b>Custom designs.</b> Need a shape your customers keep asking for? Send a sketch or a reference photo and it is designed as a production-ready cutter file in your size range — from <b class="price-note">30 USDT</b>.</div>
     <h2 id="how">How ordering works</h2>
 <div class="box" style="text-align:left">
@@ -142,7 +130,7 @@
 <div class="contact" id="contact" style="line-height:1.45"><div style="margin-bottom:9px">Questions or orders:</div>WhatsApp: <a href="https://wa.me/artman.studio.design" target="_blank" rel="noopener" style="color:#2ee6a8;text-decoration:none">@artman.studio.design</a><br>Telegram: <a href="https://t.me/Artman_studio_design" target="_blank" rel="noopener" style="color:#2ee6a8;text-decoration:none">@Artman_studio_design</a> · <a href="https://t.me/ArtmanStudioOrdersBot" target="_blank" rel="noopener" style="color:#2ee6a8;text-decoration:none">Order bot</a><br>Email: <a href="mailto:Artman.freelancer@gmail.com">Artman.freelancer@gmail.com</a></div>
   </section>
 </main>
-<div class="name" style="text-align:center;margin-top:34px;">Abbas Nazemi</div>
+
 <footer>abbasnazemi.cv · © 2026 Artman Studio — Abbas Nazemi<br>Designs are licensed, not sold.</footer>
 <script>
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
