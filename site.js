@@ -5,7 +5,7 @@
 (function () {
   "use strict";
   var WA = "https://wa.me/989393938385";
-  var EMAIL = "artman.freelancer@gmail.com";
+  var EMAIL = "hello@abbasnazemi.cv";
   var PACK5 = 14.99, PACK10 = 24.99, FULL_PRICE = 79.99, FULL_COUNT = 34;
   var KEY = "artman-selection-v1";
 
