@@ -1,0 +1,43 @@
+/* Cumulative update 27 Dec 2026 — additive only, skeleton untouched */
+@keyframes cometIn{from{opacity:0;clip-path:inset(0 0 0 100%);transform:translateX(30px) perspective(300px) rotateY(0)}50%{transform:translateX(12px) perspective(300px) rotateY(180deg)}to{opacity:1;clip-path:inset(0 0 0 0);transform:none}}
+.menu{min-width:240px;padding:8px}
+.menu a{border-radius:10px;padding:10px 12px!important;gap:12px}
+.menu a:hover,.menu a.active{background:rgba(255,255,255,.07);padding-left:12px!important}
+.menu a svg{width:20px;height:20px;stroke:#c3cfe6;flex:0 0 20px}
+.menu a:hover svg,.menu a.active svg{stroke:#2ee6a8}
+.menu .count{margin-left:auto;font-size:11px;background:rgba(46,230,168,.16);color:#2ee6a8;border-radius:999px;padding:2px 8px}
+.photo-strip{display:flex;gap:12px;overflow-x:auto;padding:18px 2px 8px;scroll-snap-type:x mandatory;scrollbar-width:thin}
+.photo-strip a{flex:0 0 132px;scroll-snap-align:start;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.1);text-decoration:none;color:#dbe6ff;background:rgba(255,255,255,.03)}
+.photo-strip img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.photo-strip span{display:block;text-align:center;padding:8px 4px;font-size:13px;font-weight:600}
+.off-badge{display:inline-block;background:#ff4d6d;color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;margin-bottom:4px;vertical-align:middle}
+.design{position:relative}
+.design input{width:22px;height:22px;accent-color:#2ee6a8;cursor:pointer}
+.design:has(input:checked)::after{content:"✓";position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:50%;background:#2ee6a8;color:#06281c;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.free-sample{display:inline-flex;align-items:center;gap:8px;margin:18px auto 0;padding:12px 24px;border-radius:999px;border:1px solid rgba(46,230,168,.6);color:#2ee6a8;text-decoration:none;font-weight:600;min-height:48px;background:rgba(46,230,168,.08)}
+.glass-wrap{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(3,7,18,.62);backdrop-filter:blur(10px)}
+.glass-wrap.open{display:flex}
+.glass{width:min(440px,100%);max-height:92vh;overflow:auto;border-radius:22px;padding:26px;background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.22);box-shadow:0 24px 70px rgba(0,0,0,.5);color:#eef2fb}
+.glass h3{font-size:20px;margin-bottom:6px}
+.glass p{color:#c3cfe6;font-size:14px;line-height:1.7}
+.glass label{display:block;font-size:13px;color:#93a7c9;margin:14px 0 6px}
+.glass input[type=text],.glass input[type=email],.glass input[type=tel]{width:100%;min-height:48px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(5,10,22,.55);color:#fff;padding:12px 14px;font-size:16px}
+.glass .row{display:flex;gap:12px;margin-top:18px}
+.glass button{flex:1;min-height:50px;border:0;border-radius:999px;font-weight:700;font-size:15px;cursor:pointer;padding:12px 16px}
+.glass .primary{background:#2ee6a8;color:#06281c}
+.glass .blue{background:#38b6ff;color:#04121f}
+.glass .ghost{background:rgba(255,255,255,.1);color:#fff}
+.glass button:disabled{opacity:.38;cursor:not-allowed}
+.glass .close{float:right;flex:none;width:40px;min-height:40px;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;font-size:18px}
+.summary-line{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.1);font-size:14px}
+.summary-line b{color:#38b6ff;white-space:nowrap}
+.terms{display:flex;gap:10px;align-items:flex-start;margin-top:16px;font-size:14px;line-height:1.6;color:#dbe6ff;cursor:pointer}
+.terms input{width:22px;height:22px;accent-color:#2ee6a8;flex:0 0 22px;margin-top:2px}
+.terms a{color:#2ee6a8;text-decoration:underline;text-underline-offset:3px}
+.terms-scroll{max-height:56vh;overflow:auto;padding-right:8px;margin-top:10px;text-align:left;scrollbar-width:thin}
+.terms-scroll h4{font-size:15px;margin:16px 0 4px;color:#eef2fb}
+.terms-scroll p{margin:0}
+@media(max-width:560px){.glass{padding:20px}.glass .row{flex-direction:column}.photo-strip a{flex-basis:112px}.menu{min-width:min(260px,86vw)}}
+.dl-btn,.dl-req{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+/* Image protection (Abbas): no right-click save, drag or long-press callout on site images */
+img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
