@@ -338,6 +338,8 @@ function bindManualDownloads(prof){
    After adding, the floating glass cart button appears and the menu cart
    badge fills. Same logic on Individual, Packages list and package pages. */
 (function(){
+  /* Defensive (Abbas screenshot 28 Dec): never leave a per-card button. */
+  $$(".add-cart-btn").forEach(el=>el.remove());
   const page=location.pathname.split("/").pop();
   const items=[]; /* {box, item:{id,name,price}} */
   $$(".design input[type=checkbox]").forEach(box=>{

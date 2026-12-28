@@ -116,3 +116,6 @@ img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-tou
 .float-bar.cart-ready .float-add{display:none}
 .float-bar{box-sizing:border-box}
 @media(max-width:560px){.float-stats{font-size:12px}.float-add{padding:11px 12px}.float-cart{gap:5px;padding:10px 11px}}
+
+/* No per-card Add to cart button anywhere (Abbas, 28 Dec 2026) */
+.add-cart-btn{display:none!important}
