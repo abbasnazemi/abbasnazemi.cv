@@ -47,8 +47,8 @@ img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-tou
 @media(max-width:640px){.pro-licence-badge{font-size:14px;border-radius:16px}}
 
 /* Cart & checkout (Abbas, 28 Dec 2026) */
-.add-cart-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin:10px auto 14px;padding:12px 22px;min-height:48px;border:0;border-radius:999px;background:#2ee6a8;color:#06281c;font-weight:800;font-size:15px;cursor:pointer;text-decoration:none}
-.add-cart-btn:hover{filter:brightness(1.07)}
+.add-cart-btn,.sample-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin:10px auto 14px;padding:12px 22px;min-height:48px;border:0;border-radius:999px;background:#2ee6a8;color:#06281c;font-weight:800;font-size:15px;cursor:pointer;text-decoration:none}
+.add-cart-btn:hover,.sample-btn:hover{filter:brightness(1.07)}
 .add-cart-btn.big{font-size:17px;padding:14px 30px}
 .design .add-cart-btn{display:flex;width:calc(100% - 20px)}
 .samples-sec{margin:26px auto;max-width:1100px}
@@ -117,5 +117,7 @@ img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-tou
 .float-bar{box-sizing:border-box}
 @media(max-width:560px){.float-stats{font-size:12px}.float-add{padding:11px 12px}.float-cart{gap:5px;padding:10px 11px}}
 
-/* No per-card Add to cart button anywhere (Abbas, 28 Dec 2026) */
-.add-cart-btn{display:none!important}
+/* No per-card Add to cart button (Abbas, 28 Dec 2026) — scoped to order
+   cards only; sample download/unlock buttons (.sample-btn) stay visible. */
+.design .add-cart-btn,.card .add-cart-btn{display:none!important}
+.float-bar.float-hidden{display:none!important}

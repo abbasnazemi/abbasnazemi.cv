@@ -56,8 +56,8 @@ if(/index\.html$|\/$|cutters\.html$/.test(location.pathname)){
     sec.innerHTML=`<h2>Free samples</h2>
      <p>Print 3 designs free before you buy — and get 3 more as a special offer after sign-up.</p>
      <div class="samples-grid">
-      ${FREE_SAMPLES.map(f=>`<div class="sample-card"><img src="images/${f.code}.jpg" alt="${f.code} ${f.name} clay cutter" loading="lazy"><b>${f.code} · ${f.name}</b><span>${f.size}</span><a class="add-cart-btn" href="${f.href}" download>Download free STL</a></div>`).join("")}
-      ${GIFT_SAMPLES.map(f=>`<div class="sample-card locked"><img src="images/${f.code}.jpg" alt="${f.code} ${f.name} clay cutter" loading="lazy"><b>${f.code} · ${f.name}</b><span>Special offer after sign-up</span><button class="add-cart-btn" data-action="sample">Unlock after sign-up</button></div>`).join("")}
+      ${FREE_SAMPLES.map(f=>`<div class="sample-card"><img src="images/${f.code}.jpg" alt="${f.code} ${f.name} clay cutter" loading="lazy"><b>${f.code} · ${f.name}</b><span>${f.size}</span><a class="sample-btn" href="${f.href}" download>Download free STL</a></div>`).join("")}
+      ${GIFT_SAMPLES.map(f=>`<div class="sample-card locked"><img src="images/${f.code}.jpg" alt="${f.code} ${f.name} clay cutter" loading="lazy"><b>${f.code} · ${f.name}</b><span>Special offer after sign-up</span><button class="sample-btn" data-action="sample">Unlock after sign-up</button></div>`).join("")}
      </div>`;
     main.insertBefore(sec,main.firstChild);
   }
@@ -338,8 +338,11 @@ function bindManualDownloads(prof){
    After adding, the floating glass cart button appears and the menu cart
    badge fills. Same logic on Individual, Packages list and package pages. */
 (function(){
-  /* Defensive (Abbas screenshot 28 Dec): never leave a per-card button. */
-  $$(".add-cart-btn").forEach(el=>el.remove());
+  /* Defensive (Abbas screenshots 28 Dec): never leave a per-card Add to
+     cart button — but ONLY that button. Sample download/unlock buttons,
+     checkboxes, discount badges and prices must stay. */
+  $$(".design .add-cart-btn,.card .add-cart-btn").forEach(el=>el.remove());
+  $$(".add-cart-btn").forEach(el=>{if(!el.closest(".samples-sec")&&/^Add to cart/.test(el.textContent.trim()))el.remove();});
   const page=location.pathname.split("/").pop();
   const items=[]; /* {box, item:{id,name,price}} */
   $$(".design input[type=checkbox]").forEach(box=>{
@@ -400,10 +403,26 @@ function bindManualDownloads(prof){
     toast(added?added+" item"+(added>1?"s":"")+" added to your cart.":"Already in your cart.");
   };
   if(getCart().length){$("#float-cart-count").textContent=getCart().length;floatCart.hidden=false;}
+  /* No shopping float bar over the Free samples section (Abbas, 28 Dec):
+     samples are direct download / sign-up gift, not cart items. The bar
+     returns as soon as the order section is on screen. */
+  const samplesSec=$(".samples-sec");
+  if(samplesSec&&typeof IntersectionObserver!=="undefined"){
+    new IntersectionObserver(es=>{bar.classList.toggle("float-hidden",es.some(e=>e.isIntersecting));},
+      {threshold:0.08}).observe(samplesSec);
+  }
   refresh();
 })();
 /* Cutters page wording: cart, not WhatsApp list */
-$$("p").forEach(p=>{p.textContent=p.textContent.replace("and send your list on WhatsApp","and add them to your cart").replace("then send your list on WhatsApp","then add them to your cart");});
+/* Text-node only: setting p.textContent here destroyed crossed prices,
+   discount badges and markup inside package-page paragraphs (Abbas, 28 Dec). */
+$$("p").forEach(p=>{
+  if(!/send your list on WhatsApp/.test(p.textContent))return;
+  const walker=document.createTreeWalker(p,NodeFilter.SHOW_TEXT);
+  let n;while((n=walker.nextNode()))n.nodeValue=n.nodeValue
+    .replace("and send your list on WhatsApp","and add them to your cart")
+    .replace("then send your list on WhatsApp","then add them to your cart");
+});
 /* No Send via WhatsApp/email order buttons on cutter/package pages */
 if(/singles\.html$|cutters\.html$|package-/.test(location.pathname)){
   $$("a,button").forEach(el=>{
