@@ -7,10 +7,11 @@ const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e)
 const icons={Home:'<path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10"/>',cutters:'<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 7.5 20 19M8.5 16.5 20 5"/>',etching:'<path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="m18 13-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="m2 2 7.586 7.586"/><circle cx="11" cy="11" r="2"/>',qa:'<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',contact:'<path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5z"/>',sample:'<path d="M20 12v9H4v-9"/><path d="M2 7h20v5H2z"/><path d="M12 21V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>',cart:'<circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 3h2l2.4 12.4a1 1 0 0 0 1 .6h8.9a1 1 0 0 0 1-.8L20 7H6"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>'};
 const svg=p=>`<svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 
-/* Payment wallet: only a verified address may ever go here — never guessed.
-   Empty = wallet details are sent to the customer on WhatsApp/email when
-   the order is confirmed, and payment proof is checked by Artman. */
-const PAYMENT={network:"",address:""};
+/* Payment networks: NO wallet address is ever shown on the site or kept in
+   this code. The customer picks a network; the exact wallet address for that
+   network is sent privately only after the order is confirmed. Brothers
+   verify TXID + exact amount on TronScan (TRC20) / BscScan (BEP20). */
+const PAY_NETWORKS={TRC20:{label:"TRC20 \u2014 Tron",explorer:"TronScan"},BEP20:{label:"BEP20 \u2014 BNB Smart Chain",explorer:"BscScan"}};
 const FREE_SAMPLES=[
  {code:"CT07",name:"Circle",size:"24 mm",href:"downloads/CT07_circle_24mm.stl"},
  {code:"CT01",name:"Half-circle",size:"44 × 24 mm",href:"downloads/CT01_half-circle_44x24mm.stl"},
@@ -400,19 +401,22 @@ function renderPaymentPage(){
   const host=$("#cart-page");if(!host)return;
   const cart=getCart(), total=cart.reduce((a,i)=>a+i.price,0), prof=store.get("artman-profile",{})||{};
   const oid=store.get("artman-current-order",null)||orderId();store.set("artman-current-order",oid);
-  const orderMsg=`Hello Artman Studio, I confirmed my cart order ${oid}:\n`+cart.map(i=>`• ${i.name} — ${i.price} USDT`).join("\n")+
-    `\nTotal: ${total} USDT\nName: ${prof.name||""}\nEmail: ${prof.email||""}\nWhatsApp: ${prof.whatsapp||""}\nI accepted the site terms (version ${TERMS_VERSION}). Please send the USDT wallet address and network for payment.`;
+  let payNet=store.get("artman-pay-network","TRC20");if(!PAY_NETWORKS[payNet])payNet="TRC20";
+  const orderMsg=()=>`Hello Artman Studio, I confirmed my cart order ${oid}:\n`+cart.map(i=>`• ${i.name} — ${i.price} USDT`).join("\n")+
+    `\nTotal: ${total} USDT\nPayment network: USDT ${PAY_NETWORKS[payNet].label}\nName: ${prof.name||""}\nEmail: ${prof.email||""}\nWhatsApp: ${prof.whatsapp||""}\nI accepted the site terms (version ${TERMS_VERSION}). Please send me the USDT wallet address for the ${payNet} network privately so I can pay.`;
   host.innerHTML=`<h1>Payment</h1>
    <p>Order <b>${oid}</b> · ${cart.length} item${cart.length>1?"s":""}</p>
    ${cart.map(i=>`<div class="summary-line"><span>${i.name}</span><b>${i.price} USDT</b></div>`).join("")}
    <div class="summary-line total-line"><span>Exact amount to pay</span><b>${total} USDT</b></div>
    <div class="pay-box">
-    <h3>USDT wallet for payment</h3>
-    ${PAYMENT.address?`<p>Network: <b>${PAYMENT.network}</b></p><p class="wallet-addr">${PAYMENT.address}</p>
-      <button class="primary cart-btn" id="copy-wallet">Copy wallet address</button>`
-     :`<p>For your security, Artman sends the exact USDT wallet address and network to you directly when this order is confirmed. Tap below, press send, and we reply with the wallet details for order ${oid}.</p>
-      <div class="row cart-row"><button class="primary cart-btn" id="pay-wa">Get wallet details on WhatsApp</button>
-      <button class="blue cart-btn" id="pay-mail">Get wallet details by email</button></div>`}
+    <h3>Choose your USDT payment network</h3>
+    <div class="net-choice" role="radiogroup" aria-label="USDT payment network">
+      <label class="net-opt"><input type="radio" name="pay-network" value="TRC20" ${payNet==="TRC20"?"checked":""}><span><b>TRC20</b><small>Tron network</small></span></label>
+      <label class="net-opt"><input type="radio" name="pay-network" value="BEP20" ${payNet==="BEP20"?"checked":""}><span><b>BEP20</b><small>BNB Smart Chain</small></span></label>
+    </div>
+    <p>For your security, no wallet address is shown on this site. After you confirm this order, Artman sends the exact USDT wallet address for your selected network to you privately. Tap below, press send, and we reply with the wallet details for order ${oid}. Please pay only on the network you selected here.</p>
+    <div class="row cart-row"><button class="primary cart-btn" id="pay-wa">Get wallet details on WhatsApp</button>
+    <button class="blue cart-btn" id="pay-mail">Get wallet details by email</button></div>
    </div>
    <div class="pay-box">
     <h3>After paying — register your payment proof</h3>
@@ -427,24 +431,24 @@ function renderPaymentPage(){
    </div>
    <div class="row cart-row"><button class="ghost cart-btn" id="back-cart">Back to cart</button>
    <button class="ghost cart-btn" id="open-profile">My profile &amp; downloads</button></div>`;
-  const cw=$("#copy-wallet");if(cw)cw.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(PAYMENT.address);toast("Wallet address copied.");};
-  const pw=$("#pay-wa");if(pw)pw.onclick=()=>location.href=WA+"?text="+encodeURIComponent(orderMsg);
-  const pm=$("#pay-mail");if(pm)pm.onclick=()=>location.href=`mailto:${MAIL}?subject=${encodeURIComponent("Order "+oid+" — wallet details")}&body=${encodeURIComponent(orderMsg)}`;
+  $$('input[name="pay-network"]').forEach(r=>r.addEventListener("change",()=>{payNet=r.value;store.set("artman-pay-network",payNet);toast("Payment network: USDT "+payNet);}));
+  const pw=$("#pay-wa");if(pw)pw.onclick=()=>location.href=WA+"?text="+encodeURIComponent(orderMsg());
+  const pm=$("#pay-mail");if(pm)pm.onclick=()=>location.href=`mailto:${MAIL}?subject=${encodeURIComponent("Order "+oid+" \u2014 wallet details ("+payNet+")")}&body=${encodeURIComponent(orderMsg())}`;
   $("#back-cart").onclick=()=>renderCartPage();
   $("#open-profile").onclick=()=>account();
   const proofText=()=>{
     const hash=$("#proof-hash").value.trim(), file=$("#proof-file").files[0];
     return {hash,fileName:file?file.name:"",
-      text:`Hello Artman Studio, I paid for order ${oid} (${total} USDT).\nTransaction hash / TXID: ${hash||"(attached screenshot)"}\nReceipt file: ${file?file.name:""}\nItems: ${cart.map(i=>i.name).join(", ")}\nName: ${prof.name||""}\nEmail: ${prof.email||""}\nWhatsApp: ${prof.whatsapp||""}\nPlease verify the transfer and activate my download in my profile.`};
+      text:`Hello Artman Studio, I paid for order ${oid} (${total} USDT on ${PAY_NETWORKS[payNet].label}).\nTransaction hash / TXID: ${hash||"(attached screenshot)"}\nReceipt file: ${file?file.name:""}\nItems: ${cart.map(i=>i.name).join(", ")}\nName: ${prof.name||""}\nEmail: ${prof.email||""}\nWhatsApp: ${prof.whatsapp||""}\nPlease verify the TXID and exact amount on ${PAY_NETWORKS[payNet].explorer} and activate my download in my profile.`};
   };
   const submitProof=async channel=>{
     const {hash,fileName,text}=proofText();
     if(!hash&&!fileName){alert("Please paste the transaction hash or attach your payment screenshot first.");return;}
     const orders=store.get("artman-orders",[]);
-    orders.unshift({date:new Date().toISOString(),id:oid,items:cart.map(i=>i.name),total,channel,status:"proof-sent",txHash:hash,proofFile:fileName});
+    orders.unshift({date:new Date().toISOString(),id:oid,items:cart.map(i=>i.name),total,network:payNet,channel,status:"proof-sent",txHash:hash,proofFile:fileName});
     store.set("artman-orders",orders.slice(0,50));
     try{await fetch("https://api.abbasnazemi.cv/order-proof",{method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({orderId:oid,total,items:cart,txHash:hash,proofFile:fileName,name:prof.name,email:prof.email,whatsapp:prof.whatsapp,termsVersion:TERMS_VERSION})});}catch(e){}
+      body:JSON.stringify({orderId:oid,total,network:payNet,items:cart,txHash:hash,proofFile:fileName,name:prof.name,email:prof.email,whatsapp:prof.whatsapp,termsVersion:TERMS_VERSION})});}catch(e){}
     if(channel==="wa")location.href=WA+"?text="+encodeURIComponent(text);
     else location.href=`mailto:${MAIL}?subject=${encodeURIComponent("Payment proof — order "+oid)}&body=${encodeURIComponent(text)}`;
   };
