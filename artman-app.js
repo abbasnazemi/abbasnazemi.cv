@@ -31,6 +31,14 @@ if(/index\.html$|\/$|cutters\.html$|singles\.html$/.test(location.pathname)){
   if(main)main.insertBefore(wrap,strip.nextSibling);
 }
 
+/* Pro licence label — printed-cutter selling licence only on the 149 USDT Full/Pro package */
+(function(){
+  const label="★ OFFICIAL LICENCE — print & sell printed cutters in your shop (Pro 149 USDT only)";
+  const add=(host)=>{if(!host||host.querySelector(".pro-licence-badge"))return;const b=document.createElement("div");b.className="pro-licence-badge";b.textContent=label;host.appendChild(b);};
+  if(/package-full\.html$/.test(location.pathname))add($(".price")?.parentElement||$("main"));
+  $$(".card,.design,section,article,li").forEach(el=>{if(/Full Catalogue/.test(el.textContent)&&/149/.test(el.textContent)&&el.textContent.length<900)add(el);});
+})();
+
 /* discount badge above crossed price */
 $$("s").forEach(s=>{
   const old=parseFloat(s.textContent);if(!old)return;
@@ -53,7 +61,7 @@ wrap.addEventListener("click",e=>{if(e.target===wrap||e.target.closest(".close")
 document.addEventListener("keydown",e=>{if(e.key==="Escape")close();});
 
 /* terms & licence — version recorded with the customer's consent */
-const TERMS_VERSION="2026-12-27";
+const TERMS_VERSION="2026-12-28";
 function termsHTML(){
   return `<h3>Terms, privacy &amp; licence</h3>
   <p>Artman Studio · abbasnazemi.cv · version ${TERMS_VERSION}</p>
@@ -65,7 +73,7 @@ function termsHTML(){
   <h4>3. Privacy</h4>
   <p>Your name, email and WhatsApp number are kept private between you and Artman Studio. We never sell your information and never give it to anyone else, except where the law requires it. It is stored securely, used only for the purposes above, and you may ask us at any time to show, correct or delete your details.</p>
   <h4>4. What you buy — licence, not ownership</h4>
-  <p>All designs and files remain the intellectual property of Artman Studio / Abbas Nazemi. Buying a file gives you a personal, non-transferable licence to print the cutter for your own use and to sell the printed cutters in your own shop. The licence belongs to you only and cannot be transferred to another person or shop.</p>
+  <p>All designs and files remain the intellectual property of Artman Studio / Abbas Nazemi. Buying a file gives you a personal, non-transferable licence to print the cutter for your own use and to sell the jewellery and clay pieces you make with it. <b>Only the Full Catalogue + Tools Pro package (149 USDT) includes the official licence to print cutters and sell the printed cutters in your own shop.</b> No other package or single design includes that printed-cutter selling licence, and there is no separate add-on. The licence belongs to you only and cannot be transferred to another person or shop.</p>
   <h4>5. Files must never be shared</h4>
   <p>You must not give, send, upload, publish, resell or share the digital files (STL or any other format) — or your download link or account — with anyone, in whole or in part, free or paid, including in groups, marketplaces, file-sharing sites and social media. Each delivered copy is personalised and traceable to its buyer.</p>
   <h4>6. Legal action</h4>
@@ -235,7 +243,9 @@ async function loadDownloads(prof){
 function sample(){
   const prof=store.get("artman-profile",null);
   const msg=`Hello Artman Studio, I would like the free test sample before buying.\nName: ${prof?.name||""}\nEmail: ${prof?.email||""}\nWhatsApp: ${prof?.whatsapp||""}`;
-  open(`<h3>Free test sample</h3><p>Print one design on your own printer first — free, before you buy.</p>
+  open(`<h3>Free test sample</h3><p>Print one design on your own printer first — free, before you buy. Circle cutter CT07, print guide: PLA+, 40% infill, 0.2 mm layer height.</p>
+   <div class="row"><a class="primary sample-dl" href="downloads/CT07_circle_24mm.stl" download>Download CT07 · 24 mm STL</a><a class="blue sample-dl" href="downloads/CT07_circle_34mm.stl" download>Download CT07 · 34 mm STL</a></div>
+   <p style="margin-top:14px">Prefer we send it to you?</p>
    <div class="row"><button class="primary" id="sm-wa">Request on WhatsApp</button><button class="blue" id="sm-mail">Request by email</button></div>`);
   $("#sm-wa").onclick=()=>location.href=WA+"?text="+encodeURIComponent(msg);
   $("#sm-mail").onclick=()=>location.href=`mailto:${MAIL}?subject=${encodeURIComponent("Free test sample")}&body=${encodeURIComponent(msg)}`;

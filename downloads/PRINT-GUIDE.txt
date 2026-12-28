@@ -1,0 +1,16 @@
+ARTMAN STUDIO — PRINT GUIDE
+============================
+
+Filament: PLA+ (the designer prints with PLA+ and recommends it).
+Layer height: 0.2 mm (200 microns) — tested: clean sharp edge, good strength.
+Infill: 40%.
+Wall height: 10 mm. Sharp cutting edge is 0.4 mm.
+Orientation: in the STL files the height runs along the Y axis.
+Rotate the model in your slicer so the thick base rim sits flat on
+the bed and the thin sharp edge points UP.
+Supports: none needed.
+Bed adhesion: a brim helps on the smallest sizes if your bed
+adhesion is marginal. Let the part cool before removing so the
+edge stays true.
+First test: print the free test sample, cut conditioned polymer clay,
+and check the cut releases cleanly.
