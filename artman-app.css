@@ -88,3 +88,31 @@ img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-tou
 .net-opt small{opacity:.75}
 @media(max-width:560px){.net-choice{grid-template-columns:1fr}}
 .net-opt b{color:#fff;font-size:16px}
+
+/* Floating glass selection bar + Polygon network (Abbas, 28 Dec 2026) */
+.net-choice{grid-template-columns:repeat(3,1fr)}
+@media(max-width:640px){.net-choice{grid-template-columns:1fr}}
+.menu .count.filled{background:#2ee6a8;color:#06281c;font-weight:800}
+.menu a.cart-filled svg{stroke:#2ee6a8}
+.float-bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:110;display:flex;align-items:center;gap:14px;padding:12px 14px 12px 22px;border-radius:999px;background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.06));border:1px solid rgba(255,255,255,.25);box-shadow:0 18px 50px rgba(0,0,0,.5);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#eef2fb;max-width:94vw}
+.float-stats{font-weight:700;font-size:15px;white-space:nowrap}
+.float-add{border:0;border-radius:999px;background:#2ee6a8;color:#06281c;font-weight:800;font-size:15px;padding:13px 24px;min-height:50px;cursor:pointer;white-space:nowrap}
+.float-add:disabled{opacity:.38;cursor:not-allowed}
+.float-cart{display:inline-flex;align-items:center;gap:8px;border-radius:999px;background:rgba(46,230,168,.16);border:1px solid rgba(46,230,168,.6);color:#eafff5;font-weight:800;font-size:15px;padding:12px 18px;min-height:50px;text-decoration:none;white-space:nowrap}
+.float-cart[hidden]{display:none}
+.float-cart svg{width:20px;height:20px;stroke:#2ee6a8}
+.float-cart .count{background:#2ee6a8;color:#06281c;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:800}
+.selectable-card{position:relative}
+.card-tick{position:absolute;top:12px;right:12px;display:inline-flex;align-items:center;gap:7px;background:rgba(5,10,22,.72);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:8px 13px;font-size:13px;font-weight:700;color:#eef2fb;cursor:pointer;backdrop-filter:blur(8px)}
+.card-tick input{width:20px;height:20px;accent-color:#2ee6a8;cursor:pointer}
+.card.selected{outline:2px solid #2ee6a8;outline-offset:2px}
+.pkg-select{display:flex;align-items:center;gap:12px;margin:18px auto;padding:16px 20px;max-width:560px;border:1px solid rgba(255,255,255,.18);border-radius:16px;background:rgba(255,255,255,.04);color:#eef2fb;font-size:16px;cursor:pointer}
+.pkg-select input{width:24px;height:24px;accent-color:#2ee6a8;cursor:pointer}
+.pkg-select.selected{border-color:#2ee6a8;background:rgba(46,230,168,.1)}
+.design.selected{outline:2px solid #2ee6a8;outline-offset:2px;border-radius:14px}
+@media(max-width:560px){.float-bar{gap:10px;padding:10px 10px 10px 16px;bottom:12px}.float-stats{font-size:13px}.float-add{padding:12px 16px;font-size:14px}.float-cart{padding:11px 13px;font-size:14px}}
+
+.menu-divider{height:1px;background:rgba(255,255,255,.16);margin:8px 10px}
+.float-bar.cart-ready .float-add{display:none}
+.float-bar{box-sizing:border-box}
+@media(max-width:560px){.float-stats{font-size:12px}.float-add{padding:11px 12px}.float-cart{gap:5px;padding:10px 11px}}

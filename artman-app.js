@@ -10,8 +10,8 @@ const svg=p=>`<svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-lin
 /* Payment networks: NO wallet address is ever shown on the site or kept in
    this code. The customer picks a network; the exact wallet address for that
    network is sent privately only after the order is confirmed. Brothers
-   verify TXID + exact amount on TronScan (TRC20) / BscScan (BEP20). */
-const PAY_NETWORKS={TRC20:{label:"TRC20 \u2014 Tron",explorer:"TronScan"},BEP20:{label:"BEP20 \u2014 BNB Smart Chain",explorer:"BscScan"}};
+   verify TXID + exact amount on TronScan (TRC20) / BscScan (BEP20) / PolygonScan (Polygon). */
+const PAY_NETWORKS={TRC20:{label:"TRC20 \u2014 Tron",explorer:"TronScan"},BEP20:{label:"BEP20 \u2014 BNB Smart Chain",explorer:"BscScan"},POLYGON:{label:"Polygon \u2014 Polygon PoS",explorer:"PolygonScan"}};
 const FREE_SAMPLES=[
  {code:"CT07",name:"Circle",size:"24 mm",href:"downloads/CT07_circle_24mm.stl"},
  {code:"CT01",name:"Half-circle",size:"44 × 24 mm",href:"downloads/CT01_half-circle_44x24mm.stl"},
@@ -29,13 +29,23 @@ if(menu){
   const map=[["Home",icons.Home],["Clay Cutters",icons.cutters],["Etching",icons.etching],["Questions",icons.qa],["Contact",icons.contact]];
   $$(".menu a").forEach(a=>{const hit=map.find(m=>a.textContent.includes(m[0]));if(hit&&!a.querySelector("svg"))a.insertAdjacentHTML("afterbegin",svg(hit[1]));
     if(a.getAttribute("href")===location.pathname.split("/").pop())a.classList.add("active");});
+  /* Menu order (Abbas, 28 Dec 2026): no Home in menu (separate Home
+     button exists); Sign up/Register first, divider, the rest, divider,
+     Free samples, then Cart. */
+  $$(".menu a").forEach(a=>{if(a.textContent.trim()==="Home")a.remove();});
+  const rest=[...menu.querySelectorAll("a")];
   const cartLink=document.createElement("a");cartLink.href="cart.html";cartLink.dataset.action="cart";
-  cartLink.innerHTML=svg(icons.cart)+"<span>Cart</span><span class='count' id='cart-count'>0</span>";menu.appendChild(cartLink);
+  cartLink.innerHTML=svg(icons.cart)+"<span>Cart</span><span class='count' id='cart-count'>0</span>";
   const sample=document.createElement("a");sample.href="#";sample.dataset.action="sample";
-  sample.innerHTML=svg(icons.sample)+"<span>Free samples</span><span class='count'>3 + 3</span>";menu.appendChild(sample);
+  sample.innerHTML=svg(icons.sample)+"<span>Free samples</span><span class='count'>3 + 3</span>";
   const acct=document.createElement("a");acct.href="#";acct.dataset.action="account";
   const prof=store.get("artman-profile",null);
-  acct.innerHTML=svg(icons.user)+`<span>${prof?"My account":"Sign up / Register"}</span>`;menu.appendChild(acct);
+  acct.innerHTML=svg(icons.user)+`<span>${prof?"My account":"Sign up / Register"}</span>`;
+  const divider=()=>{const hr=document.createElement("div");hr.className="menu-divider";hr.setAttribute("aria-hidden","true");return hr;};
+  menu.innerHTML="";
+  menu.appendChild(acct);menu.appendChild(divider());
+  rest.forEach(a=>menu.appendChild(a));
+  menu.appendChild(divider());menu.appendChild(sample);menu.appendChild(cartLink);
 }
 
 /* samples: exactly 3 free + 3 after sign-up (Abbas, 28 Dec 2026) */
@@ -299,7 +309,7 @@ if(typeof MutationObserver!=="undefined")new MutationObserver(()=>$$("img").forE
    from the order/proof message — the site never fakes a download. */
 const getCart=()=>store.get("artman-cart",[]);
 const setCart=c=>{store.set("artman-cart",c);updateCartCount();};
-function updateCartCount(){const el=$("#cart-count");if(el)el.textContent=getCart().length;}
+function updateCartCount(){const n=getCart().length,el=$("#cart-count");if(el){el.textContent=n;el.classList.toggle("filled",n>0);}const link=document.querySelector('[data-action="cart"]');if(link)link.classList.toggle("cart-filled",n>0);}
 function toast(msg){
   let t=$(".cart-toast");if(!t){t=document.createElement("div");t.className="cart-toast";document.body.appendChild(t);}
   t.innerHTML=msg+` <a href="cart.html">View cart</a>`;t.classList.add("show");
@@ -322,42 +332,73 @@ function bindManualDownloads(prof){
     location.href=WA+"?text="+encodeURIComponent(msg);
   });
 }
-/* Individual designs: Add to cart on every design; no Send buttons */
-$$(".design input[type=checkbox]").forEach(box=>{
-  const host=box.closest(".design");if(!host||host.querySelector(".add-cart-btn"))return;
-  const btn=document.createElement("button");btn.type="button";btn.className="add-cart-btn";btn.textContent="Add to cart";
-  btn.onclick=e=>{e.preventDefault();e.stopPropagation();addToCart({id:box.value,name:box.value+" clay cutter design (STL)",price:+box.dataset.price||0});};
-  host.appendChild(btn);
-});
-/* sticky basket bar on singles -> Add selected to cart + View cart */
-(function(){
-  const send=$("#basket-send");
-  const bar=send&&send.closest(".basket");if(bar)bar.style.display="none";
-  if(false){
-    send.removeAttribute("target");
-    send.textContent="Add selected to cart";send.href="#";
-    send.onclick=e=>{e.preventDefault();
-      const sel=$$(".design input:checked");
-      if(!sel.length){toast("Select a design first, then add it to your cart.");return;}
-      sel.forEach(b=>{const cart=getCart();if(!cart.some(i=>i.id===b.value)){cart.push({id:b.value,name:b.value+" clay cutter design (STL)",price:+b.dataset.price||0});setCart(cart);}});
-      toast(sel.length+" design"+(sel.length>1?"s":"")+" added to your cart.");
-    };
-    const view=document.createElement("a");view.className="hero-cta view-cart";view.href="cart.html";view.textContent="View cart";
-    send.parentElement.appendChild(view);
-  }
-})();
-/* Packages: hide Order on WhatsApp/email, one Add to cart button */
+/* Floating glass selection bar (Abbas, 28 Dec 2026): NO Add to cart
+   button on any card. Customer ticks cards; the floating glass bar shows
+   how many files are selected and the total, with ONE Add to cart button.
+   After adding, the floating glass cart button appears and the menu cart
+   badge fills. Same logic on Individual, Packages list and package pages. */
 (function(){
   const page=location.pathname.split("/").pop();
-  const pkg=PACKAGES[page];if(!pkg)return;
-  $$(".hero-cta").forEach(a=>{if(/Order on WhatsApp|Order by email/.test(a.textContent))a.style.display="none";});
-  const btn=document.createElement("button");btn.type="button";btn.className="add-cart-btn big";
-  btn.textContent="Add to cart — "+pkg.price+" USDT";
-  btn.onclick=()=>addToCart({id:pkg.id,name:pkg.name,price:pkg.price});
-  const grid=$(".design-grid"), firstOrder=$$(".hero-cta").find(a=>/Order on WhatsApp|Order by email/.test(a.textContent));
-  if(grid)grid.parentElement.insertBefore(btn,grid);
-  else if(firstOrder)firstOrder.parentElement.insertBefore(btn,firstOrder);
-  else{const m=$("main");if(m)m.appendChild(btn);}
+  const items=[]; /* {box, item:{id,name,price}} */
+  $$(".design input[type=checkbox]").forEach(box=>{
+    items.push({box,item:{id:box.value,name:box.value+" clay cutter design (STL)",price:+box.dataset.price||0}});
+  });
+  /* Packages list (cutters.html): tick overlay on each package card */
+  const PKG_CARDS={"package-starter.html":PACKAGES["package-starter.html"],"package-signature.html":PACKAGES["package-signature.html"],"package-full.html":PACKAGES["package-full.html"]};
+  $$("a.card").forEach(card=>{
+    const pkg=PKG_CARDS[(card.getAttribute("href")||"").split("/").pop()];
+    if(!pkg)return;
+    card.classList.add("selectable-card");
+    const tick=document.createElement("label");tick.className="card-tick";
+    tick.innerHTML='<input type="checkbox" aria-label="Select '+pkg.name+'"><span>Select</span>';
+    tick.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();const b=tick.querySelector("input");if(e.target!==b)b.checked=!b.checked;b.dispatchEvent(new Event("change"));});
+    card.appendChild(tick);
+    items.push({box:tick.querySelector("input"),item:{id:pkg.id,name:pkg.name,price:pkg.price}});
+  });
+  /* Single package page: the package itself is the selectable item */
+  const pkg=PACKAGES[page];
+  if(pkg){
+    $$(".hero-cta").forEach(a=>{if(/Order on WhatsApp|Order by email/.test(a.textContent))a.style.display="none";});
+    const host=$("main")||document.body;
+    const tick=document.createElement("label");tick.className="pkg-select";
+    tick.innerHTML='<input type="checkbox" aria-label="Select '+pkg.name+'"><span>Select this package — <b>'+pkg.price+' USDT</b></span>';
+    const grid=$(".design-grid");
+    if(grid)grid.parentElement.insertBefore(tick,grid);else host.appendChild(tick);
+    items.push({box:tick.querySelector("input"),item:{id:pkg.id,name:pkg.name,price:pkg.price}});
+  }
+  const basket=$(".basket");if(basket)basket.style.display="none";
+  if(!items.length)return;
+  const bar=document.createElement("div");bar.className="float-bar";bar.id="float-bar";
+  bar.innerHTML='<span class="float-stats" id="float-stats">0 selected · 0 USDT</span>'+
+    '<button type="button" class="float-add" id="float-add" disabled>Add to cart</button>'+
+    '<a class="float-cart" id="float-cart" href="cart.html" hidden>'+svg(icons.cart)+'<span>Cart</span><span class="count filled" id="float-cart-count">0</span></a>';
+  document.body.appendChild(bar);
+  const stats=$("#float-stats"), addBtn=$("#float-add"), floatCart=$("#float-cart");
+  const selected=()=>items.filter(x=>x.box.checked);
+  function refresh(){
+    const sel=selected(), total=sel.reduce((a,x)=>a+x.item.price,0);
+    stats.textContent=sel.length+" selected · "+total+" USDT";
+    addBtn.disabled=!sel.length;
+    bar.classList.toggle("has-selection",sel.length>0);
+  }
+  items.forEach(x=>x.box.addEventListener("change",()=>{
+    const card=x.box.closest(".design,.card,.pkg-select");
+    if(card)card.classList.toggle("selected",x.box.checked);
+    refresh();
+  }));
+  addBtn.onclick=()=>{
+    const sel=selected();if(!sel.length)return;
+    const cart=getCart();let added=0;
+    sel.forEach(x=>{if(!cart.some(i=>i.id===x.item.id)){cart.push(x.item);added++;}x.box.checked=false;const card=x.box.closest(".design,.card,.pkg-select");if(card)card.classList.remove("selected");});
+    setCart(cart);refresh();
+    const n=getCart().length,total=getCart().reduce((a,i)=>a+i.price,0);
+    $("#float-cart-count").textContent=n;
+    stats.textContent="Cart · "+n+" item"+(n>1?"s":"")+" · "+total+" USDT";
+    floatCart.hidden=false;bar.classList.add("cart-ready");
+    toast(added?added+" item"+(added>1?"s":"")+" added to your cart.":"Already in your cart.");
+  };
+  if(getCart().length){$("#float-cart-count").textContent=getCart().length;floatCart.hidden=false;}
+  refresh();
 })();
 /* Cutters page wording: cart, not WhatsApp list */
 $$("p").forEach(p=>{p.textContent=p.textContent.replace("and send your list on WhatsApp","and add them to your cart").replace("then send your list on WhatsApp","then add them to your cart");});
@@ -413,6 +454,7 @@ function renderPaymentPage(){
     <div class="net-choice" role="radiogroup" aria-label="USDT payment network">
       <label class="net-opt"><input type="radio" name="pay-network" value="TRC20" ${payNet==="TRC20"?"checked":""}><span><b>TRC20</b><small>Tron network</small></span></label>
       <label class="net-opt"><input type="radio" name="pay-network" value="BEP20" ${payNet==="BEP20"?"checked":""}><span><b>BEP20</b><small>BNB Smart Chain</small></span></label>
+      <label class="net-opt"><input type="radio" name="pay-network" value="POLYGON" ${payNet==="POLYGON"?"checked":""}><span><b>Polygon</b><small>Polygon PoS network</small></span></label>
     </div>
     <p>For your security, no wallet address is shown on this site. After you confirm this order, Artman sends the exact USDT wallet address for your selected network to you privately. Tap below, press send, and we reply with the wallet details for order ${oid}. Please pay only on the network you selected here.</p>
     <div class="row cart-row"><button class="primary cart-btn" id="pay-wa">Get wallet details on WhatsApp</button>
