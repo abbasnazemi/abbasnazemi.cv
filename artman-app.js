@@ -4,8 +4,23 @@
 const WA="https://wa.me/989393938385", MAIL="hello@abbasnazemi.cv";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const icons={Home:'<path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10"/>',cutters:'<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 7.5 20 19M8.5 16.5 20 5"/>',etching:'<path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="m18 13-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="m2 2 7.586 7.586"/><circle cx="11" cy="11" r="2"/>',qa:'<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',contact:'<path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5z"/>',sample:'<path d="M20 12v9H4v-9"/><path d="M2 7h20v5H2z"/><path d="M12 21V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>'};
+const icons={Home:'<path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10"/>',cutters:'<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 7.5 20 19M8.5 16.5 20 5"/>',etching:'<path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="m18 13-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="m2 2 7.586 7.586"/><circle cx="11" cy="11" r="2"/>',qa:'<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',contact:'<path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5z"/>',sample:'<path d="M20 12v9H4v-9"/><path d="M2 7h20v5H2z"/><path d="M12 21V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>',cart:'<circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 3h2l2.4 12.4a1 1 0 0 0 1 .6h8.9a1 1 0 0 0 1-.8L20 7H6"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>'};
 const svg=p=>`<svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+
+/* Payment wallet: only a verified address may ever go here — never guessed.
+   Empty = wallet details are sent to the customer on WhatsApp/email when
+   the order is confirmed, and payment proof is checked by Artman. */
+const PAYMENT={network:"",address:""};
+const FREE_SAMPLES=[
+ {code:"CT07",name:"Circle",size:"24 mm",href:"downloads/CT07_circle_24mm.stl"},
+ {code:"CT01",name:"Half-circle",size:"44 × 24 mm",href:"downloads/CT01_half-circle_44x24mm.stl"},
+ {code:"CT02",name:"Capsule",size:"44 × 24 mm",href:"downloads/CT02_capsule_44x24mm.stl"}];
+const GIFT_SAMPLES=[
+ {code:"CT03",name:"Teardrop"},{code:"CT31",name:"Oval"},{code:"CT35",name:"Egg"}];
+const PACKAGES={
+ "package-starter.html":{id:"PKG-STARTER",name:"Starter — Essentials package",price:49},
+ "package-signature.html":{id:"PKG-SIGNATURE",name:"Signature package",price:99},
+ "package-full.html":{id:"PKG-FULL-PRO",name:"Full Catalogue + Tools Pro package (official printed-cutter licence)",price:149}};
 
 /* menu icons + free sample + account */
 const menu=$(".menu");
@@ -13,22 +28,28 @@ if(menu){
   const map=[["Home",icons.Home],["Clay Cutters",icons.cutters],["Etching",icons.etching],["Questions",icons.qa],["Contact",icons.contact]];
   $$(".menu a").forEach(a=>{const hit=map.find(m=>a.textContent.includes(m[0]));if(hit&&!a.querySelector("svg"))a.insertAdjacentHTML("afterbegin",svg(hit[1]));
     if(a.getAttribute("href")===location.pathname.split("/").pop())a.classList.add("active");});
+  const cartLink=document.createElement("a");cartLink.href="cart.html";cartLink.dataset.action="cart";
+  cartLink.innerHTML=svg(icons.cart)+"<span>Cart</span><span class='count' id='cart-count'>0</span>";menu.appendChild(cartLink);
   const sample=document.createElement("a");sample.href="#";sample.dataset.action="sample";
-  sample.innerHTML=svg(icons.sample)+"<span>Free test sample</span><span class='count'>FREE</span>";menu.appendChild(sample);
+  sample.innerHTML=svg(icons.sample)+"<span>Free samples</span><span class='count'>3 + 3</span>";menu.appendChild(sample);
   const acct=document.createElement("a");acct.href="#";acct.dataset.action="account";
   const prof=store.get("artman-profile",null);
   acct.innerHTML=svg(icons.user)+`<span>${prof?"My account":"Sign up / Register"}</span>`;menu.appendChild(acct);
 }
 
-/* photo strip on home / cutters / singles */
-if(/index\.html$|\/$|cutters\.html$|singles\.html$/.test(location.pathname)){
-  const codes=["CT01","CT07","CT18","CT25","CT36","CT42","CT47","CT53"];
-  const strip=document.createElement("div");strip.className="photo-strip";strip.setAttribute("aria-label","Cutter designs");
-  strip.innerHTML=codes.map(c=>`<a href="singles.html"><img src="images/${c}.jpg" alt="${c} clay cutter design" loading="lazy" decoding="async"><span>${c}</span></a>`).join("");
-  const main=$("main");if(main)main.insertBefore(strip,main.firstChild);
-  const wrap=document.createElement("div");wrap.style.textAlign="center";
-  wrap.innerHTML=`<a class="free-sample" href="#" data-action="sample">${svg(icons.sample)} Get a free test sample first</a>`;
-  if(main)main.insertBefore(wrap,strip.nextSibling);
+/* samples: exactly 3 free + 3 after sign-up (Abbas, 28 Dec 2026) */
+if(/index\.html$|\/$|cutters\.html$/.test(location.pathname)){
+  const main=$("main");
+  if(main){
+    const sec=document.createElement("section");sec.className="samples-sec";
+    sec.innerHTML=`<h2>Free samples</h2>
+     <p>Print 3 designs free before you buy — and get 3 more as a special offer after sign-up.</p>
+     <div class="samples-grid">
+      ${FREE_SAMPLES.map(f=>`<div class="sample-card"><img src="images/${f.code}.jpg" alt="${f.code} ${f.name} clay cutter" loading="lazy"><b>${f.code} · ${f.name}</b><span>${f.size}</span><a class="add-cart-btn" href="${f.href}" download>Download free STL</a></div>`).join("")}
+      ${GIFT_SAMPLES.map(f=>`<div class="sample-card locked"><img src="images/${f.code}.jpg" alt="${f.code} ${f.name} clay cutter" loading="lazy"><b>${f.code} · ${f.name}</b><span>Special offer after sign-up</span><button class="add-cart-btn" data-action="sample">Unlock after sign-up</button></div>`).join("")}
+     </div>`;
+    main.insertBefore(sec,main.firstChild);
+  }
 }
 
 /* Pro licence label — printed-cutter selling licence only on the 149 USDT Full/Pro package */
@@ -202,7 +223,7 @@ function account(){
 async function loadDownloads(prof){
   const box=$("#ac-downloads");if(!box)return;
   const session=store.get("artman-session",null);
-  if(!session){box.innerHTML="<p>Sign in again to see your files here.</p>";return;}
+  if(!session){box.innerHTML=manualDownloadsHTML(prof);bindManualDownloads(prof);return;}
   let downloads=[];
   try{
     const r=await fetch("https://api.abbasnazemi.cv/my-downloads",{method:"POST",
@@ -242,25 +263,22 @@ async function loadDownloads(prof){
 }
 function sample(){
   const prof=store.get("artman-profile",null);
-  const msg=`Hello Artman Studio, I would like the free test sample before buying.\nName: ${prof?.name||""}\nEmail: ${prof?.email||""}\nWhatsApp: ${prof?.whatsapp||""}`;
-  open(`<h3>Free test sample</h3><p>Print one design on your own printer first — free, before you buy. Circle cutter CT07, print guide: PLA+, 40% infill, 0.2 mm layer height.</p>
-   <div class="row"><a class="primary sample-dl" href="downloads/CT07_circle_24mm.stl" download>Download CT07 · 24 mm STL</a><a class="blue sample-dl" href="downloads/CT07_circle_34mm.stl" download>Download CT07 · 34 mm STL</a></div>
-   <p style="margin-top:14px">Prefer we send it to you?</p>
-   <div class="row"><button class="primary" id="sm-wa">Request on WhatsApp</button><button class="blue" id="sm-mail">Request by email</button></div>`);
-  $("#sm-wa").onclick=()=>location.href=WA+"?text="+encodeURIComponent(msg);
-  $("#sm-mail").onclick=()=>location.href=`mailto:${MAIL}?subject=${encodeURIComponent("Free test sample")}&body=${encodeURIComponent(msg)}`;
+  open(`<h3>Free samples</h3><p>3 designs are free for everyone. Sign up and 3 more designs are yours as a special offer, in your profile.</p>
+   <h4 class="sample-h">Free now — download &amp; print</h4>
+   ${FREE_SAMPLES.map(f=>`<div class="summary-line"><span><b>${f.code}</b> ${f.name} · ${f.size}</span><a class="primary sample-dl" href="${f.href}" download>Download STL</a></div>`).join("")}
+   <h4 class="sample-h">Special offer after sign-up</h4>
+   ${GIFT_SAMPLES.map(f=>`<div class="summary-line"><span><b>${f.code}</b> ${f.name}</span><b>${prof?.verified?"In your profile ✓":"After sign-up"}</b></div>`).join("")}
+   <p style="margin-top:12px">Print guide: PLA+, 40% infill, 0.2 mm layer height.</p>
+   ${prof?.verified?`<div class="row"><button class="primary" id="sm-account">Open my profile</button></div>`
+    :`<div class="row"><button class="primary" id="sm-signup">Sign up &amp; get 3 more free</button></div>`}`);
+  const su=$("#sm-signup");if(su)su.onclick=()=>signup(()=>account());
+  const ac=$("#sm-account");if(ac)ac.onclick=()=>account();
 }
 document.addEventListener("click",e=>{
   const a=e.target.closest("[data-action]");if(!a)return;e.preventDefault();
   if(menu)menu.classList.remove("open");
-  a.dataset.action==="sample"?sample():account();
+  if(a.dataset.action==="cart"){location.href="cart.html";return;} a.dataset.action==="sample"?sample():account();
 });
-/* intercept existing basket / order buttons -> summary first */
-document.addEventListener("click",e=>{
-  const a=e.target.closest("#basket-send,.email-btn");if(!a)return;
-  const sel=selection();if(!sel.length)return;
-  e.preventDefault();summary(sel);
-},true);
 /* Image protection (Abbas): block right-click / drag / long-press save on
    site images, as far as the browser allows. Screenshots and devtools
    cannot be stopped — this stops the ordinary save paths. */
@@ -269,4 +287,170 @@ document.addEventListener("dragstart",e=>{if(e.target.closest("img"))e.preventDe
 $$("img").forEach(im=>{im.draggable=false;});
 if(typeof MutationObserver!=="undefined")new MutationObserver(()=>$$("img").forEach(im=>{im.draggable=false;}))
   .observe(document.body,{childList:true,subtree:true});
+
+/* ===== Cart & checkout (Abbas, 28 Dec 2026) =====
+   Individual/Packages: only "Add to cart". Cart page: list + total,
+   tick terms, Continue -> payment page: exact amount + wallet details,
+   upload/register payment proof + transaction hash. After Artman verifies
+   payment, downloads appear in the profile: profile-only, 5 clicks,
+   no public paid link, reactivation on request. Until the Worker/R2
+   backend is live, verification & activation are done by Artman manually
+   from the order/proof message — the site never fakes a download. */
+const getCart=()=>store.get("artman-cart",[]);
+const setCart=c=>{store.set("artman-cart",c);updateCartCount();};
+function updateCartCount(){const el=$("#cart-count");if(el)el.textContent=getCart().length;}
+function toast(msg){
+  let t=$(".cart-toast");if(!t){t=document.createElement("div");t.className="cart-toast";document.body.appendChild(t);}
+  t.innerHTML=msg+` <a href="cart.html">View cart</a>`;t.classList.add("show");
+  clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),4200);
+}
+function addToCart(item){
+  const cart=getCart();
+  if(cart.some(i=>i.id===item.id)){toast(item.name+" is already in your cart.");return;}
+  cart.push(item);setCart(cart);toast("Added to cart: <b>"+item.name+"</b>");
+}
+function manualDownloadsHTML(prof){
+  const orders=store.get("artman-orders",[]);
+  const gift=prof?.verified?GIFT_SAMPLES.map(f=>`<div class="summary-line"><span><b>${f.code}</b> ${f.name} — sign-up gift</span><button class="primary gift-req" data-code="${f.code}" style="flex:none;min-height:44px">Get in profile</button></div>`).join(""):"";
+  const bought=orders.filter(o=>o.status).map(o=>`<div class="summary-line"><span>${o.items.join(", ")}<br><small>${o.status==="verified"?"Payment verified — download active in profile · 5 clicks · no time limit":"Payment proof received — Artman is verifying; download appears here after verification · 5 clicks · no time limit"}</small></span><b>${o.total} USDT</b></div>`).join("");
+  return (gift+bought)||"<p>Your sign-up gift and purchased files will appear here. Downloads live only in your profile: 5 download clicks per file, no time limit, one more click reactivated on request.</p>";
+}
+function bindManualDownloads(prof){
+  $$(".gift-req").forEach(b=>b.onclick=()=>{
+    const msg=`Hello Artman Studio, I signed up and would like my free sign-up gift design ${b.dataset.code} activated in my profile.\nName: ${prof.name||""}\nEmail: ${prof.email||""}\nWhatsApp: ${prof.whatsapp||""}`;
+    location.href=WA+"?text="+encodeURIComponent(msg);
+  });
+}
+/* Individual designs: Add to cart on every design; no Send buttons */
+$$(".design input[type=checkbox]").forEach(box=>{
+  const host=box.closest(".design");if(!host||host.querySelector(".add-cart-btn"))return;
+  const btn=document.createElement("button");btn.type="button";btn.className="add-cart-btn";btn.textContent="Add to cart";
+  btn.onclick=e=>{e.preventDefault();e.stopPropagation();addToCart({id:box.value,name:box.value+" clay cutter design (STL)",price:+box.dataset.price||0});};
+  host.appendChild(btn);
+});
+/* sticky basket bar on singles -> Add selected to cart + View cart */
+(function(){
+  const send=$("#basket-send");
+  const bar=send&&send.closest(".basket");if(bar)bar.style.display="none";
+  if(false){
+    send.removeAttribute("target");
+    send.textContent="Add selected to cart";send.href="#";
+    send.onclick=e=>{e.preventDefault();
+      const sel=$$(".design input:checked");
+      if(!sel.length){toast("Select a design first, then add it to your cart.");return;}
+      sel.forEach(b=>{const cart=getCart();if(!cart.some(i=>i.id===b.value)){cart.push({id:b.value,name:b.value+" clay cutter design (STL)",price:+b.dataset.price||0});setCart(cart);}});
+      toast(sel.length+" design"+(sel.length>1?"s":"")+" added to your cart.");
+    };
+    const view=document.createElement("a");view.className="hero-cta view-cart";view.href="cart.html";view.textContent="View cart";
+    send.parentElement.appendChild(view);
+  }
+})();
+/* Packages: hide Order on WhatsApp/email, one Add to cart button */
+(function(){
+  const page=location.pathname.split("/").pop();
+  const pkg=PACKAGES[page];if(!pkg)return;
+  $$(".hero-cta").forEach(a=>{if(/Order on WhatsApp|Order by email/.test(a.textContent))a.style.display="none";});
+  const btn=document.createElement("button");btn.type="button";btn.className="add-cart-btn big";
+  btn.textContent="Add to cart — "+pkg.price+" USDT";
+  btn.onclick=()=>addToCart({id:pkg.id,name:pkg.name,price:pkg.price});
+  const grid=$(".design-grid"), firstOrder=$$(".hero-cta").find(a=>/Order on WhatsApp|Order by email/.test(a.textContent));
+  if(grid)grid.parentElement.insertBefore(btn,grid);
+  else if(firstOrder)firstOrder.parentElement.insertBefore(btn,firstOrder);
+  else{const m=$("main");if(m)m.appendChild(btn);}
+})();
+/* Cutters page wording: cart, not WhatsApp list */
+$$("p").forEach(p=>{p.textContent=p.textContent.replace("and send your list on WhatsApp","and add them to your cart").replace("then send your list on WhatsApp","then add them to your cart");});
+/* No Send via WhatsApp/email order buttons on cutter/package pages */
+if(/singles\.html$|cutters\.html$|package-/.test(location.pathname)){
+  $$("a,button").forEach(el=>{
+    if(el.id==="basket-send"||el.classList.contains("add-cart-btn")||el.classList.contains("view-cart"))return;
+    if(/^(Send via WhatsApp|Send via email|Send list on WhatsApp|Order on WhatsApp|Order by email)$/.test(el.textContent.trim()))el.style.display="none";
+  });
+}
+updateCartCount();
+
+/* ---- Cart / checkout / payment page (cart.html) ---- */
+function orderId(){return "ART-"+Date.now().toString(36).toUpperCase();}
+function renderCartPage(){
+  const host=$("#cart-page");if(!host)return;
+  const cart=getCart(), total=cart.reduce((a,i)=>a+i.price,0);
+  if(!cart.length){
+    host.innerHTML=`<h1>Your cart</h1><p>Your cart is empty.</p>
+     <div class="row cart-row"><a class="primary cart-btn" href="singles.html">Individual designs</a>
+     <a class="blue cart-btn" href="cutters.html">Packages</a></div>`;
+    return;
+  }
+  host.innerHTML=`<h1>Your cart</h1><p>Check your order list, accept the site terms, then continue to payment.</p>
+   ${cart.map((i,ix)=>`<div class="summary-line"><span><b>${i.name}</b></span><span><b>${i.price} USDT</b> <button class="remove-item" data-ix="${ix}" aria-label="Remove ${i.name}">Remove</button></span></div>`).join("")}
+   <div class="summary-line total-line"><span>${cart.length} item${cart.length>1?"s":""} · STL licence</span><b>Total ${total} USDT</b></div>
+   <label class="terms"><input type="checkbox" id="cart-terms"><span>I accept the <a href="#" id="cart-terms-link">site terms, privacy &amp; licence</a>.</span></label>
+   <div class="row cart-row"><button class="primary cart-btn" id="cart-continue" disabled>Continue</button>
+   <a class="ghost cart-btn" href="singles.html">Keep shopping</a></div>`;
+  $$(".remove-item").forEach(b=>b.onclick=()=>{const c=getCart();c.splice(+b.dataset.ix,1);setCart(c);renderCartPage();});
+  const terms=$("#cart-terms"), cont=$("#cart-continue");
+  terms.addEventListener("change",()=>{cont.disabled=!terms.checked;});
+  $("#cart-terms-link").onclick=e=>{e.preventDefault();showTerms(()=>{});};
+  cont.onclick=()=>{
+    const prof=store.get("artman-profile",null);
+    if(!prof||!prof.verified){signup(()=>renderPaymentPage());toast("Sign up first so your downloads can live in your profile.");return;}
+    renderPaymentPage();
+  };
+}
+function renderPaymentPage(){
+  const host=$("#cart-page");if(!host)return;
+  const cart=getCart(), total=cart.reduce((a,i)=>a+i.price,0), prof=store.get("artman-profile",{})||{};
+  const oid=store.get("artman-current-order",null)||orderId();store.set("artman-current-order",oid);
+  const orderMsg=`Hello Artman Studio, I confirmed my cart order ${oid}:\n`+cart.map(i=>`• ${i.name} — ${i.price} USDT`).join("\n")+
+    `\nTotal: ${total} USDT\nName: ${prof.name||""}\nEmail: ${prof.email||""}\nWhatsApp: ${prof.whatsapp||""}\nI accepted the site terms (version ${TERMS_VERSION}). Please send the USDT wallet address and network for payment.`;
+  host.innerHTML=`<h1>Payment</h1>
+   <p>Order <b>${oid}</b> · ${cart.length} item${cart.length>1?"s":""}</p>
+   ${cart.map(i=>`<div class="summary-line"><span>${i.name}</span><b>${i.price} USDT</b></div>`).join("")}
+   <div class="summary-line total-line"><span>Exact amount to pay</span><b>${total} USDT</b></div>
+   <div class="pay-box">
+    <h3>USDT wallet for payment</h3>
+    ${PAYMENT.address?`<p>Network: <b>${PAYMENT.network}</b></p><p class="wallet-addr">${PAYMENT.address}</p>
+      <button class="primary cart-btn" id="copy-wallet">Copy wallet address</button>`
+     :`<p>For your security, Artman sends the exact USDT wallet address and network to you directly when this order is confirmed. Tap below, press send, and we reply with the wallet details for order ${oid}.</p>
+      <div class="row cart-row"><button class="primary cart-btn" id="pay-wa">Get wallet details on WhatsApp</button>
+      <button class="blue cart-btn" id="pay-mail">Get wallet details by email</button></div>`}
+   </div>
+   <div class="pay-box">
+    <h3>After paying — register your payment proof</h3>
+    <p>Paste the transaction hash (TXID) so we can check the token transfer, and attach your payment screenshot.</p>
+    <label>Transaction hash / TXID</label>
+    <input type="text" id="proof-hash" placeholder="Paste transaction hash here" autocomplete="off">
+    <label>Payment screenshot / receipt (image or PDF)</label>
+    <input type="file" id="proof-file" accept="image/*,.pdf">
+    <div class="row cart-row"><button class="primary cart-btn" id="proof-wa">Send proof on WhatsApp</button>
+    <button class="blue cart-btn" id="proof-mail">Send proof by email</button></div>
+    <p class="small">On WhatsApp, attach the screenshot in the chat after pressing send. Artman verifies the transfer, then your download appears in your profile — profile-only, 5 download clicks per file, no time limit, one more click reactivated on request.</p>
+   </div>
+   <div class="row cart-row"><button class="ghost cart-btn" id="back-cart">Back to cart</button>
+   <button class="ghost cart-btn" id="open-profile">My profile &amp; downloads</button></div>`;
+  const cw=$("#copy-wallet");if(cw)cw.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(PAYMENT.address);toast("Wallet address copied.");};
+  const pw=$("#pay-wa");if(pw)pw.onclick=()=>location.href=WA+"?text="+encodeURIComponent(orderMsg);
+  const pm=$("#pay-mail");if(pm)pm.onclick=()=>location.href=`mailto:${MAIL}?subject=${encodeURIComponent("Order "+oid+" — wallet details")}&body=${encodeURIComponent(orderMsg)}`;
+  $("#back-cart").onclick=()=>renderCartPage();
+  $("#open-profile").onclick=()=>account();
+  const proofText=()=>{
+    const hash=$("#proof-hash").value.trim(), file=$("#proof-file").files[0];
+    return {hash,fileName:file?file.name:"",
+      text:`Hello Artman Studio, I paid for order ${oid} (${total} USDT).\nTransaction hash / TXID: ${hash||"(attached screenshot)"}\nReceipt file: ${file?file.name:""}\nItems: ${cart.map(i=>i.name).join(", ")}\nName: ${prof.name||""}\nEmail: ${prof.email||""}\nWhatsApp: ${prof.whatsapp||""}\nPlease verify the transfer and activate my download in my profile.`};
+  };
+  const submitProof=async channel=>{
+    const {hash,fileName,text}=proofText();
+    if(!hash&&!fileName){alert("Please paste the transaction hash or attach your payment screenshot first.");return;}
+    const orders=store.get("artman-orders",[]);
+    orders.unshift({date:new Date().toISOString(),id:oid,items:cart.map(i=>i.name),total,channel,status:"proof-sent",txHash:hash,proofFile:fileName});
+    store.set("artman-orders",orders.slice(0,50));
+    try{await fetch("https://api.abbasnazemi.cv/order-proof",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({orderId:oid,total,items:cart,txHash:hash,proofFile:fileName,name:prof.name,email:prof.email,whatsapp:prof.whatsapp,termsVersion:TERMS_VERSION})});}catch(e){}
+    if(channel==="wa")location.href=WA+"?text="+encodeURIComponent(text);
+    else location.href=`mailto:${MAIL}?subject=${encodeURIComponent("Payment proof — order "+oid)}&body=${encodeURIComponent(text)}`;
+  };
+  $("#proof-wa").onclick=()=>submitProof("WhatsApp");
+  $("#proof-mail").onclick=()=>submitProof("Email");
+}
+renderCartPage();
+if(/[?&]pay=1/.test(location.search)&&getCart().length)renderPaymentPage();
 })();
