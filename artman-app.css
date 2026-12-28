@@ -121,3 +121,24 @@ img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-tou
    cards only; sample download/unlock buttons (.sample-btn) stay visible. */
 .design .add-cart-btn,.card .add-cart-btn{display:none!important}
 .float-bar.float-hidden{display:none!important}
+
+/* Abbas fixes 28 Dec 2026 (screenshots): readable float bar on white,
+   minimal discount pill, Select/title spacing, single thin selected border */
+/* 1) Float bar: dark glass, readable on white and dark alike */
+.float-bar{background:linear-gradient(160deg,rgba(10,18,40,.92),rgba(5,10,22,.88));border:1px solid rgba(255,255,255,.35);box-shadow:0 18px 50px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.18);color:#fff}
+.float-stats{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.float-add{background:#2ee6a8;color:#04231a;box-shadow:0 4px 16px rgba(46,230,168,.35)}
+.float-add:disabled{opacity:.85;filter:saturate(.75);color:#04231a}
+.float-cart{background:rgba(46,230,168,.22);color:#fff}
+/* 2) Discount badge: small minimal pill everywhere (was a big circle on
+   Individual because .design span flex/padding/min-height stretched it) */
+.off-badge,.design .off-badge{display:inline-flex;align-items:center;justify-content:center;flex:none;align-self:center;width:auto;height:auto;min-height:0;padding:2px 9px;margin:0;border-radius:999px;background:#ff4d6d;color:#fff;font-size:11px;font-weight:700;line-height:1.5;vertical-align:middle}
+.design>span>span{padding:0;min-height:0}
+/* 3) Packages: Select tick must not cover the card title */
+.selectable-card h3{margin-top:46px}
+.selectable-card .badge{margin-top:46px}
+.selectable-card .badge+h3{margin-top:10px}
+/* 4) Selected card: ONE thin green line only */
+.design.selected,.design:has(input:checked){outline:none;box-shadow:0 0 0 1px #2ee6a8;border-color:#2ee6a8}
+.card.selected{outline:1px solid #2ee6a8;outline-offset:0;box-shadow:none}
+.pkg-select.selected{box-shadow:none}
