@@ -1,4 +1,6 @@
 /* Cumulative update 27 Dec 2026 — additive only, skeleton untouched */
+/* Green comet: original right-to-left fade entry from a bit further back, rolling around its own longitudinal axis in the same phase (Abbas, 28 Dec 2026) */
+@keyframes cometIn{from{opacity:0;clip-path:inset(0 0 0 45%);transform-origin:59.1% 65.1%;transform:translateX(54px) perspective(300px) rotate3d(.913,-.408,0,0deg)}to{opacity:1;clip-path:inset(0 0 0 0);transform-origin:59.1% 65.1%;transform:translateX(0) perspective(300px) rotate3d(.913,-.408,0,360deg)}}
 .menu{min-width:240px;padding:8px}
 .menu a{border-radius:10px;padding:10px 12px!important;gap:12px}
 .menu a:hover,.menu a.active{background:rgba(255,255,255,.07);padding-left:12px!important}
