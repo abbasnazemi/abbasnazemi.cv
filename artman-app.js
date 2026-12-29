@@ -37,7 +37,7 @@ if(menu){
   const rest=[...menu.querySelectorAll("a")];
   const cartLink=document.createElement("a");cartLink.href="cart.html";cartLink.dataset.action="cart";
   cartLink.innerHTML=svg(icons.cart)+"<span>Cart</span><span class='count' id='cart-count'>0</span>";
-  const sample=document.createElement("a");sample.href="#";sample.dataset.action="sample";
+  const sample=document.createElement("a");sample.href="cutters.html#free-samples";
   sample.innerHTML=svg(icons.sample)+"<span>Free samples</span><span class='count'>3 + 3</span>";
   const acct=document.createElement("a");acct.href="#";acct.dataset.action="account";
   const prof=store.get("artman-profile",null);
@@ -49,11 +49,12 @@ if(menu){
   menu.appendChild(divider());menu.appendChild(sample);menu.appendChild(cartLink);
 }
 
-/* samples: exactly 3 free + 3 after sign-up (Abbas, 28 Dec 2026) */
-if(/index\.html$|\/$|cutters\.html$/.test(location.pathname)){
+/* samples: exactly 3 free + 3 after sign-up, ONLY on Clay Cutters page,
+   never on homepage (Abbas, 29 Dec 2026) */
+if(/cutters\.html$/.test(location.pathname)){
   const main=$("main");
   if(main){
-    const sec=document.createElement("section");sec.className="samples-sec";
+    const sec=document.createElement("section");sec.className="samples-sec";sec.id="free-samples";
     sec.innerHTML=`<h2>Free samples</h2>
      <p>Print 3 designs free before you buy — and get 3 more as a special offer after sign-up.</p>
      <div class="samples-grid">
