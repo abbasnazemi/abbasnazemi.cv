@@ -19,9 +19,10 @@ const FREE_SAMPLES=[
 const GIFT_SAMPLES=[
  {code:"CT03",name:"Teardrop"},{code:"CT31",name:"Oval"},{code:"CT35",name:"Egg"}];
 const PACKAGES={
- "package-starter.html":{id:"PKG-STARTER",name:"Starter — Essentials package",price:49},
- "package-signature.html":{id:"PKG-SIGNATURE",name:"Signature package",price:99},
- "package-full.html":{id:"PKG-FULL-PRO",name:"Full Catalogue + Tools Pro package (official printed-cutter licence)",price:149}};
+ "package-starter.html":{id:"PKG-ALL34-PERSONAL",name:"All 34 Designs package (personal licence)",price:49},
+ "package-signature.html":{id:"PKG-COMPLETE-PERSONAL",name:"Complete 85 Files package (personal licence)",price:99},
+ "package-full.html":{id:"PKG-COMPLETE-PRO",name:"Complete 85 Files Pro package (official printed-cutter licence)",price:149}};
+const fmt=n=>String(Math.round(n*100)/100);
 
 /* menu icons + free sample + account */
 const menu=$(".menu");
@@ -68,7 +69,7 @@ if(/index\.html$|\/$|cutters\.html$/.test(location.pathname)){
   const label="★ OFFICIAL LICENCE — print & sell printed cutters in your shop (Pro 149 USDT only)";
   const add=(host)=>{if(!host||host.querySelector(".pro-licence-badge"))return;const b=document.createElement("div");b.className="pro-licence-badge";b.textContent=label;host.appendChild(b);};
   if(/package-full\.html$/.test(location.pathname))add($(".price")?.parentElement||$("main"));
-  $$(".card,.design,section,article,li").forEach(el=>{if(/Full Catalogue/.test(el.textContent)&&/149/.test(el.textContent)&&el.textContent.length<900)add(el);});
+  if(!/package-full\.html$/.test(location.pathname))$$(".card").forEach(el=>{if(/Complete 85 Files — Pro|Pro Commercial/.test(el.textContent)&&/149/.test(el.textContent))add(el);});
 })();
 
 /* discount badge above crossed price */
@@ -105,7 +106,7 @@ function termsHTML(){
   <h4>3. Privacy</h4>
   <p>Your name, email and WhatsApp number are kept private between you and Artman Studio. We never sell your information and never give it to anyone else, except where the law requires it. It is stored securely, used only for the purposes above, and you may ask us at any time to show, correct or delete your details.</p>
   <h4>4. What you buy — licence, not ownership</h4>
-  <p>All designs and files remain the intellectual property of Artman Studio / Abbas Nazemi. Buying a file gives you a personal, non-transferable licence to print the cutter for your own use and to sell the jewellery and clay pieces you make with it. <b>Only the Full Catalogue + Tools Pro package (149 USDT) includes the official licence to print cutters and sell the printed cutters in your own shop.</b> No other package or single design includes that printed-cutter selling licence, and there is no separate add-on. The licence belongs to you only and cannot be transferred to another person or shop.</p>
+  <p>All designs and files remain the intellectual property of Artman Studio / Abbas Nazemi. Buying a file gives you a personal, non-transferable licence to print the cutter for your own use and to sell the jewellery and clay pieces you make with it. <b>Only the Complete 85 Files Pro package (149 USDT) includes the official licence to print cutters and sell the printed cutters in your own shop.</b> No other package or single design includes that printed-cutter selling licence, and there is no separate add-on. The licence belongs to you only and cannot be transferred to another person or shop.</p>
   <h4>5. Files must never be shared</h4>
   <p>You must not give, send, upload, publish, resell or share the digital files (STL or any other format) — or your download link or account — with anyone, in whole or in part, free or paid, including in groups, marketplaces, file-sharing sites and social media. Each delivered copy is personalised and traceable to its buyer.</p>
   <h4>6. Legal action</h4>
@@ -130,14 +131,14 @@ function selection(){
   const cardPrice=$(".price");const title=document.title;
   if(/package/.test(location.pathname)&&cardPrice){
     const nums=(cardPrice.textContent.match(/[\d.]+/g)||[]).map(Number);
-    return [{name:location.pathname.includes("starter")?"Starter package":location.pathname.includes("signature")?"Signature package":"Full Collection package",price:Math.min(...nums)}];
+    return [{name:location.pathname.includes("starter")?"All 34 Designs package (personal licence)":location.pathname.includes("signature")?"Complete 85 Files package (personal licence)":"Complete 85 Files Pro package (official printed-cutter licence)",price:Math.min(...nums)}];
   }
   return [];
 }
 function orderText(sel,prof){
   const total=sel.reduce((a,i)=>a+i.price,0);
   return `Hello Artman Studio,\nI would like to order:\n`+sel.map(i=>`• ${i.name} — ${i.price} USDT`).join("\n")+
-   `\nTotal: ${total} USDT (${sel.length} item${sel.length>1?"s":""})\nName: ${prof?.name||""}\nEmail: ${prof?.email||""}\nWhatsApp: ${prof?.whatsapp||""}\nI confirm this list and accept the site terms.`;
+   `\nTotal: ${fmt(total)} USDT (${sel.length} item${sel.length>1?"s":""})\nName: ${prof?.name||""}\nEmail: ${prof?.email||""}\nWhatsApp: ${prof?.whatsapp||""}\nI confirm this list and accept the site terms.`;
 }
 function saveOrder(sel,channel){
   const orders=store.get("artman-orders",[]);
@@ -148,7 +149,7 @@ function summary(sel){
   const prof=store.get("artman-profile",null), total=sel.reduce((a,i)=>a+i.price,0);
   open(`<h3>Order summary</h3><p>Please check your list before sending.</p>
    ${sel.map(i=>`<div class="summary-line"><span>${i.name}</span><b>${i.price} USDT</b></div>`).join("")}
-   <div class="summary-line"><span>${sel.length} cutter design${sel.length>1?"s":""} · STL licence</span><b>Total ${total} USDT</b></div>
+   <div class="summary-line"><span>${sel.length} cutter design${sel.length>1?"s":""} · STL licence</span><b>Total ${fmt(total)} USDT</b></div>
    <label class="terms"><input type="checkbox" id="terms-ok"><span>I confirm this list and accept the <a href="#" id="terms-link">site terms and licence</a>.</span></label>
    <div class="row"><button class="primary" id="send-wa" ${prof?.whatsapp?"":"disabled"}>Send via WhatsApp</button>
    <button class="blue" id="send-mail" ${prof?.email?"":"disabled"}>Send via email</button></div>
@@ -223,7 +224,7 @@ function account(){
    <h3 style="margin-top:22px;font-size:16px">My downloads</h3>
    <div id="ac-downloads"><p>Loading your files…</p></div>
    <h3 style="margin-top:22px;font-size:16px">My orders</h3>
-   ${orders.length?orders.map(o=>`<div class="summary-line"><span>${new Date(o.date).toLocaleDateString()} · ${o.items.join(", ")} · ${o.channel}</span><b>${o.total} USDT</b></div>`).join(""):"<p>No orders yet.</p>"}`);
+   ${orders.length?orders.map(o=>`<div class="summary-line"><span>${new Date(o.date).toLocaleDateString()} · ${o.items.join(", ")} · ${o.channel}</span><b>${fmt(o.total)} USDT</b></div>`).join(""):"<p>No orders yet.</p>"}`);
   $("#ac-save").onclick=()=>{prof.email=$("#ac-email").value.trim();prof.whatsapp=$("#ac-wa").value.trim();store.set("artman-profile",prof);close();};
   loadDownloads(prof);
 }
@@ -323,7 +324,7 @@ function addToCart(item){
 function manualDownloadsHTML(prof){
   const orders=store.get("artman-orders",[]);
   const gift=prof?.verified?GIFT_SAMPLES.map(f=>`<div class="summary-line"><span><b>${f.code}</b> ${f.name} — sign-up gift</span><button class="primary gift-req" data-code="${f.code}" style="flex:none;min-height:44px">Get in profile</button></div>`).join(""):"";
-  const bought=orders.filter(o=>o.status).map(o=>`<div class="summary-line"><span>${o.items.join(", ")}<br><small>${o.status==="verified"?"Payment verified — download active in profile · 5 clicks · no time limit":"Payment proof received — Artman is verifying; download appears here after verification · 5 clicks · no time limit"}</small></span><b>${o.total} USDT</b></div>`).join("");
+  const bought=orders.filter(o=>o.status).map(o=>`<div class="summary-line"><span>${o.items.join(", ")}<br><small>${o.status==="verified"?"Payment verified — download active in profile · 5 clicks · no time limit":"Payment proof received — Artman is verifying; download appears here after verification · 5 clicks · no time limit"}</small></span><b>${fmt(o.total)} USDT</b></div>`).join("");
   return (gift+bought)||"<p>Your sign-up gift and purchased files will appear here. Downloads live only in your profile: 5 download clicks per file, no time limit, one more click reactivated on request.</p>";
 }
 function bindManualDownloads(prof){
@@ -380,9 +381,10 @@ function bindManualDownloads(prof){
   document.body.appendChild(bar);
   const stats=$("#float-stats"), addBtn=$("#float-add"), floatCart=$("#float-cart");
   const selected=()=>items.filter(x=>x.box.checked);
+  const isMini=sel=>sel.length===10&&sel.every(x=>/^CT\d+$/.test(x.item.id));
   function refresh(){
-    const sel=selected(), total=sel.reduce((a,x)=>a+x.item.price,0);
-    stats.textContent=sel.length+" selected · "+total+" USDT";
+    const sel=selected(), total=isMini(sel)?19:sel.reduce((a,x)=>a+x.item.price,0);
+    stats.textContent=sel.length+" selected · "+fmt(total)+" USDT"+(isMini(sel)?" · Mini-bundle":"");
     addBtn.disabled=!sel.length;
     bar.classList.toggle("has-selection",sel.length>0);
   }
@@ -394,11 +396,18 @@ function bindManualDownloads(prof){
   addBtn.onclick=()=>{
     const sel=selected();if(!sel.length)return;
     const cart=getCart();let added=0;
+    if(isMini(sel)){
+      const codes=sel.map(x=>x.item.id);
+      const mini={id:"PKG-MINI10-"+codes.join("-"),name:"Mini-bundle — any 10 designs ("+codes.join(", ")+") (personal licence)",price:19};
+      if(!cart.some(i=>i.id===mini.id)){cart.push(mini);added++;}
+      sel.forEach(x=>{x.box.checked=false;const card=x.box.closest(".design,.card,.pkg-select");if(card)card.classList.remove("selected");});
+    }else{
     sel.forEach(x=>{if(!cart.some(i=>i.id===x.item.id)){cart.push(x.item);added++;}x.box.checked=false;const card=x.box.closest(".design,.card,.pkg-select");if(card)card.classList.remove("selected");});
+    }
     setCart(cart);refresh();
     const n=getCart().length,total=getCart().reduce((a,i)=>a+i.price,0);
     $("#float-cart-count").textContent=n;
-    stats.textContent="Cart · "+n+" item"+(n>1?"s":"")+" · "+total+" USDT";
+    stats.textContent="Cart · "+n+" item"+(n>1?"s":"")+" · "+fmt(total)+" USDT";
     floatCart.hidden=false;bar.classList.add("cart-ready");
     toast(added?added+" item"+(added>1?"s":"")+" added to your cart.":"Already in your cart.");
   };
@@ -445,7 +454,7 @@ function renderCartPage(){
   }
   host.innerHTML=`<h1>Your cart</h1><p>Check your order list, accept the site terms, then continue to payment.</p>
    ${cart.map((i,ix)=>`<div class="summary-line"><span><b>${i.name}</b></span><span><b>${i.price} USDT</b> <button class="remove-item" data-ix="${ix}" aria-label="Remove ${i.name}">Remove</button></span></div>`).join("")}
-   <div class="summary-line total-line"><span>${cart.length} item${cart.length>1?"s":""} · STL licence</span><b>Total ${total} USDT</b></div>
+   <div class="summary-line total-line"><span>${cart.length} item${cart.length>1?"s":""} · STL licence</span><b>Total ${fmt(total)} USDT</b></div>
    <label class="terms"><input type="checkbox" id="cart-terms"><span>I accept the <a href="#" id="cart-terms-link">site terms, privacy &amp; licence</a>.</span></label>
    <div class="row cart-row"><button class="primary cart-btn" id="cart-continue" disabled>Continue</button>
    <a class="ghost cart-btn" href="singles.html">Keep shopping</a></div>`;
@@ -465,11 +474,11 @@ function renderPaymentPage(){
   const oid=store.get("artman-current-order",null)||orderId();store.set("artman-current-order",oid);
   let payNet=store.get("artman-pay-network","TRC20");if(!PAY_NETWORKS[payNet])payNet="TRC20";
   const orderMsg=()=>`Hello Artman Studio, I confirmed my cart order ${oid}:\n`+cart.map(i=>`• ${i.name} — ${i.price} USDT`).join("\n")+
-    `\nTotal: ${total} USDT\nPayment network: USDT ${PAY_NETWORKS[payNet].label}\nName: ${prof.name||""}\nEmail: ${prof.email||""}\nWhatsApp: ${prof.whatsapp||""}\nI accepted the site terms (version ${TERMS_VERSION}). Please send me the USDT wallet address for the ${payNet} network privately so I can pay.`;
+    `\nTotal: ${fmt(total)} USDT\nPayment network: USDT ${PAY_NETWORKS[payNet].label}\nName: ${prof.name||""}\nEmail: ${prof.email||""}\nWhatsApp: ${prof.whatsapp||""}\nI accepted the site terms (version ${TERMS_VERSION}). Please send me the USDT wallet address for the ${payNet} network privately so I can pay.`;
   host.innerHTML=`<h1>Payment</h1>
    <p>Order <b>${oid}</b> · ${cart.length} item${cart.length>1?"s":""}</p>
    ${cart.map(i=>`<div class="summary-line"><span>${i.name}</span><b>${i.price} USDT</b></div>`).join("")}
-   <div class="summary-line total-line"><span>Exact amount to pay</span><b>${total} USDT</b></div>
+   <div class="summary-line total-line"><span>Exact amount to pay</span><b>${fmt(total)} USDT</b></div>
    <div class="pay-box">
     <h3>Choose your USDT payment network</h3>
     <div class="net-choice" role="radiogroup" aria-label="USDT payment network">
@@ -502,7 +511,7 @@ function renderPaymentPage(){
   const proofText=()=>{
     const hash=$("#proof-hash").value.trim(), file=$("#proof-file").files[0];
     return {hash,fileName:file?file.name:"",
-      text:`Hello Artman Studio, I paid for order ${oid} (${total} USDT on ${PAY_NETWORKS[payNet].label}).\nTransaction hash / TXID: ${hash||"(attached screenshot)"}\nReceipt file: ${file?file.name:""}\nItems: ${cart.map(i=>i.name).join(", ")}\nName: ${prof.name||""}\nEmail: ${prof.email||""}\nWhatsApp: ${prof.whatsapp||""}\nPlease verify the TXID and exact amount on ${PAY_NETWORKS[payNet].explorer} and activate my download in my profile.`};
+      text:`Hello Artman Studio, I paid for order ${oid} (${fmt(total)} USDT on ${PAY_NETWORKS[payNet].label}).\nTransaction hash / TXID: ${hash||"(attached screenshot)"}\nReceipt file: ${file?file.name:""}\nItems: ${cart.map(i=>i.name).join(", ")}\nName: ${prof.name||""}\nEmail: ${prof.email||""}\nWhatsApp: ${prof.whatsapp||""}\nPlease verify the TXID and exact amount on ${PAY_NETWORKS[payNet].explorer} and activate my download in my profile.`};
   };
   const submitProof=async channel=>{
     const {hash,fileName,text}=proofText();
