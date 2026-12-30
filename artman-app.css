@@ -301,3 +301,5 @@ label:has(>textarea),label:has(>select){display:block;max-width:100%;box-sizing:
 @media(max-width:560px){.sample-card{flex-basis:calc((100% - 28px)/2.35);width:calc((100% - 28px)/2.35)}}
 @media(min-width:900px){.sample-card{flex-basis:158px;width:158px}}
 .sample-card b{white-space:normal;line-height:1.25;min-height:2.5em;display:flex;align-items:center;justify-content:center;text-overflow:clip}
+@media(min-width:900px){.design span{flex-wrap:nowrap;white-space:nowrap;font-size:12.5px;gap:6px}}
+@media(min-width:900px){.design>span{flex-wrap:nowrap!important;white-space:nowrap!important}.design>span>br{display:none!important}}

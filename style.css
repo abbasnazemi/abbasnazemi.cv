@@ -78,3 +78,5 @@
 picture{display:contents}
 img{height:auto}
 .basket{flex-wrap:wrap}.basket-license{display:inline-flex;gap:8px;align-items:center;cursor:pointer}.basket-disabled{opacity:.45;cursor:not-allowed}
+
+@media(min-width:900px){.design-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.design{display:flex;flex-direction:column}.design span{margin-top:auto;height:66px;box-sizing:border-box;align-content:center;flex-wrap:nowrap;font-size:12.5px;gap:6px;white-space:nowrap}}
