@@ -546,6 +546,7 @@ function renderPaymentPage(){
    <p>Order <b>${oid}</b> · ${cart.length} item${cart.length>1?"s":""}</p>
    ${cart.map(i=>`<div class="summary-line"><span>${i.name}</span><b>${i.price} USDT</b></div>`).join("")}
    <div class="summary-line total-line"><span>Exact amount to pay</span><b>${fmt(total)} USDT</b></div>
+   <div class="pay-note">After your payment is verified, your purchased files will be ready in your profile — open <b>Dashboard</b> and use the <b>Download</b> option for your purchased package.</div>
    <div class="pay-box">
     <h3>Choose your USDT payment network</h3>
     <div class="net-choice" role="radiogroup" aria-label="USDT payment network">
@@ -553,6 +554,7 @@ function renderPaymentPage(){
       <label class="net-opt"><input type="radio" name="pay-network" value="BEP20" ${payNet==="BEP20"?"checked":""}><span><b>BEP20</b><small>BNB Smart Chain</small></span></label>
       <label class="net-opt"><input type="radio" name="pay-network" value="POLYGON" ${payNet==="POLYGON"?"checked":""}><span><b>Polygon</b><small>Polygon PoS network</small></span></label>
     </div>
+    <p class="pay-warn"><b>Please choose the network carefully.</b> Send USDT only on the network you select here, to the exact address we send you for that network. A payment sent on the wrong network or to a wrong address may not be recoverable, and responsibility for such a transfer rests with the sender.</p>
     <p>For your security, no wallet address is shown on this site. After you confirm this order, Artman sends the exact USDT wallet address for your selected network to you privately. Tap below, press send, and we reply with the wallet details for order ${oid}. Please pay only on the network you selected here.</p>
     <div class="row cart-row"><button class="primary cart-btn" id="pay-wa">Get wallet details on WhatsApp</button>
     <button class="blue cart-btn" id="pay-mail">Get wallet details by email</button></div>

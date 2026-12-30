@@ -341,3 +341,12 @@ textarea::-webkit-scrollbar{width:4px}
 textarea::-webkit-scrollbar-track{background:transparent}
 textarea::-webkit-scrollbar-thumb{background:rgba(255,255,255,.22);border-radius:99px}
 textarea::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.35)}
+.pay-note{margin:14px 0;padding:13px 16px;border:1px solid rgba(46,230,168,.35);border-radius:16px;background:rgba(46,230,168,.07);line-height:1.55}
+.pay-warn{margin:12px 0 2px;padding:12px 15px;border:1px solid rgba(255,190,80,.4);border-radius:14px;background:rgba(255,190,80,.07);line-height:1.55;font-size:.95em}
+.pay-warn b{color:#ffc95e}
+/* Free samples: thumbnails as large as possible, structure kept (Abbas 30 Dec) */
+.samples-row{gap:12px}
+.sample-card{padding:8px;gap:5px}
+.sample-card img{border-radius:10px}
+@media(max-width:560px){.sample-card{flex-basis:calc((100% - 24px)/2.15);width:calc((100% - 24px)/2.15)}}
+@media(min-width:900px){.sample-card{flex-basis:168px;width:168px}}
