@@ -189,7 +189,7 @@ img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-tou
 .sample-state{white-space:nowrap;text-align:right}
 .sample-card b{white-space:nowrap;font-size:14.5px}
 .sample-card span{white-space:nowrap}
-.design span{min-height:52px;flex-wrap:nowrap;white-space:nowrap;font-size:13px}
+.design span{min-height:52px;flex-wrap:wrap;white-space:normal;font-size:13px}
 .pkg-select{align-items:center;text-align:left}
 .pkg-select input{flex:0 0 auto}
 .banner{border-radius:18px}
