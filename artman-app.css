@@ -277,3 +277,15 @@ input[type=checkbox]:checked{background:#2ee6a8;border-color:#2ee6a8;box-shadow:
 input[type=checkbox]:checked::after{content:"✓";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#06281c;font-size:14px;font-weight:900;line-height:1}
 input[type=checkbox]:focus-visible{outline:2px solid rgba(46,230,168,.7);outline-offset:2px}
 #cart-page .terms input[type=checkbox]{width:20px;height:20px;min-width:20px}
+
+/* Card footer never overflows (Abbas screenshot, 30 Dec 2026):
+   nowrap footer row clipped code, price and checkbox on mobile. */
+.design>span{display:flex;flex-wrap:wrap;white-space:normal;align-items:center;justify-content:center;gap:4px 7px;padding:10px 8px;box-sizing:border-box;max-width:100%;min-height:52px}
+.design>span>*{flex:0 0 auto}
+.design>span>br{flex-basis:100%;height:0;margin:0}
+.design{overflow:hidden;min-width:0}
+.card{min-width:0;overflow-wrap:break-word}
+.card .price,.card-tick{max-width:100%;box-sizing:border-box;flex-wrap:wrap}
+/* QA form fields never overflow (found in all-pages check, 30 Dec 2026) */
+textarea,select,input{max-width:100%;box-sizing:border-box}
+label:has(>textarea),label:has(>select){display:block;max-width:100%;box-sizing:border-box}
