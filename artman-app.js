@@ -506,10 +506,38 @@ updateCartCount();
 
 /* ---- Cart / checkout / payment page (cart.html) ---- */
 function orderId(){return "ART-"+Date.now().toString(36).toUpperCase();}
+/* Pending single-item removals: row shows a 5-second Undo countdown in
+   place (Telegram-style, Abbas 30 Dec 2026); expiry makes it final. */
+const pendingRemovals=new Map();
+function removeCartItem(ix){
+  const cart=getCart(), item=cart[ix]; if(!item)return;
+  cart.splice(ix,1); setCart(cart);
+  const key=item.id+"|"+Date.now()+"|"+ix;
+  const entry={key,item,index:ix,deadline:Date.now()+5000};
+  entry.timer=setTimeout(()=>{pendingRemovals.delete(key);renderCartPage();},5000);
+  entry.tick=setInterval(()=>{
+    const el=document.querySelector('[data-undo-count="'+key+'"]');
+    const bar=document.querySelector('[data-undo-bar="'+key+'"]');
+    const left=Math.max(0,entry.deadline-Date.now());
+    if(el)el.textContent=Math.ceil(left/1000);
+    if(bar)bar.style.width=(left/50)+"%";
+    if(left<=0)clearInterval(entry.tick);
+  },100);
+  pendingRemovals.set(key,entry);
+  renderCartPage();
+}
+function undoCartItem(key){
+  const entry=pendingRemovals.get(key); if(!entry)return;
+  clearTimeout(entry.timer); clearInterval(entry.tick);
+  pendingRemovals.delete(key);
+  const cart=getCart();
+  if(!cart.some(i=>i.id===entry.item.id))cart.splice(Math.min(entry.index,cart.length),0,entry.item);
+  setCart(cart); renderCartPage();
+}
 function renderCartPage(){
   const host=$("#cart-page");if(!host)return;
   const cart=getCart(), total=cart.reduce((a,i)=>a+i.price,0);
-  if(!cart.length){
+  if(!cart.length&&!pendingRemovals.size){
     host.innerHTML=`<h1 class="cart-title"><svg class="cart-title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 3h2l2.4 12.2a1.5 1.5 0 0 0 1.5 1.2h7.9a1.5 1.5 0 0 0 1.5-1.2L20 7H6"/></svg>Your cart</h1><p class="cart-intro">Your cart is empty.</p>
      <div class="row cart-row"><a class="primary cart-btn" href="singles.html">Individual designs</a>
      <a class="blue cart-btn" href="cutters.html">Packages</a></div>`;
@@ -518,14 +546,26 @@ function renderCartPage(){
   host.innerHTML=`<h1 class="cart-title"><svg class="cart-title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 3h2l2.4 12.2a1.5 1.5 0 0 0 1.5 1.2h7.9a1.5 1.5 0 0 0 1.5-1.2L20 7H6"/></svg>Your cart</h1><p class="cart-intro">Check your order list, accept the site terms, then continue to payment.</p>
    <div class="cart-list-head"><span>${cart.length} item${cart.length>1?"s":""}</span><button class="remove-all" id="cart-remove-all" type="button">Remove all</button></div>
    <div class="cart-list">
-   ${cart.map((i,ix)=>`<div class="summary-line cart-line"><span class="cart-item-name"><b>${i.name}</b></span><span class="cart-item-side"><b class="cart-item-price">${i.price} USDT</b> <button class="remove-item" data-ix="${ix}" aria-label="Remove ${i.name}">Remove</button></span></div>`).join("")}
+   ${(()=>{const rows=cart.map((i,ix)=>`<div class="summary-line cart-line"><span class="cart-item-name"><b>${i.name}</b></span><span class="cart-item-side"><b class="cart-item-price">${i.price} USDT</b> <button class="remove-item" data-ix="${ix}" aria-label="Remove ${i.name}">Remove</button></span></div>`);
+   [...pendingRemovals.values()].sort((a,b)=>a.index-b.index).forEach(e=>rows.splice(Math.min(e.index,rows.length),0,`<div class="summary-line cart-line undo-line"><span class="cart-item-name undo-name">Removed — ${e.item.name}</span><span class="cart-item-side"><button class="undo-item" data-undo="${e.key}" type="button">Undo <span class="undo-count" data-undo-count="${e.key}">${Math.max(1,Math.ceil((e.deadline-Date.now())/1000))}</span></button></span><span class="undo-progress"><span data-undo-bar="${e.key}"></span></span></div>`));
+   return rows.join("");})()}
    </div>
    <div class="summary-line total-line"><span>${cart.length} item${cart.length>1?"s":""} · STL licence</span><b>Total ${fmt(total)} USDT</b></div>
    <label class="terms"><input type="checkbox" id="cart-terms"><span>I accept the <a href="#" id="cart-terms-link">site terms, privacy &amp; licence</a>.</span></label>
    <div class="row cart-row"><button class="primary cart-btn" id="cart-continue" disabled>Continue</button>
    <a class="ghost cart-btn" href="cutters.html">Keep shopping</a></div>`;
-  $$(".remove-item").forEach(b=>b.onclick=()=>{const c=getCart();c.splice(+b.dataset.ix,1);setCart(c);renderCartPage();});
-  const ra=$("#cart-remove-all"); if(ra)ra.onclick=()=>{setCart([]);renderCartPage();};
+  $$(".remove-item").forEach(b=>b.onclick=()=>removeCartItem(+b.dataset.ix));
+  $$(".undo-item").forEach(b=>b.onclick=()=>undoCartItem(b.dataset.undo));
+  const ra=$("#cart-remove-all"); if(ra)ra.onclick=()=>{
+    const n=getCart().length; if(!n)return;
+    open(`<h3>Are you sure?</h3><p>This will remove all ${n} item${n>1?"s":""} from your cart. This cannot be undone.</p>
+    <div class="row"><button class="ghost" id="remove-all-cancel" type="button">Cancel</button><button class="danger" id="remove-all-confirm" type="button">Remove all</button></div>`);
+    $("#remove-all-cancel").onclick=close;
+    $("#remove-all-confirm").onclick=()=>{
+      pendingRemovals.forEach(e=>{clearTimeout(e.timer);clearInterval(e.tick);});
+      pendingRemovals.clear(); setCart([]); close(); renderCartPage();
+    };
+  };
   const terms=$("#cart-terms"), cont=$("#cart-continue");
   terms.addEventListener("change",()=>{cont.disabled=!terms.checked;});
   $("#cart-terms-link").onclick=e=>{e.preventDefault();showTerms(()=>{});};
