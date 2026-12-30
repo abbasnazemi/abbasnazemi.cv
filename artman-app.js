@@ -553,3 +553,24 @@ function renderPaymentPage(){
 renderCartPage();
 if(/[?&]pay=1/.test(location.search)&&getCart().length)renderPaymentPage();
 })();
+
+/* Auto-grow every textarea with its text (Abbas 30 Dec 2026): no manual
+   resize handle; height follows content up to 220px, then subtle scroll. */
+(function(){
+  const MAX=220;
+  const grow=t=>{
+    t.style.height='auto';
+    const h=Math.min(t.scrollHeight,MAX);
+    t.style.height=h+'px';
+    t.style.overflowY=t.scrollHeight>MAX?'auto':'hidden';
+  };
+  const init=()=>document.querySelectorAll('textarea').forEach(t=>{
+    if(t.dataset.autogrow)return;
+    t.dataset.autogrow='1';
+    t.addEventListener('input',()=>grow(t));
+    grow(t);
+  });
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);
+  else init();
+  addEventListener('resize',()=>document.querySelectorAll('textarea').forEach(grow));
+})();

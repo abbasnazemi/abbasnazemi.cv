@@ -333,3 +333,11 @@ label:has(>textarea),label:has(>select){display:block;max-width:100%;box-sizing:
    padding-right but the description under it was full width, so its
    second line ran under the X. Reserve the close column for both. */
 .glass-body h3,.glass-body h3+p,.sample-modal h3,.sample-modal h3+p{padding-right:54px}
+
+/* Text boxes auto-grow with content, never manual resize (Abbas 30 Dec 2026).
+   Bug: browser default textarea resize handle let the QA box be shrunk. */
+textarea{resize:none!important;field-sizing:content;min-height:56px;max-height:220px;overflow-y:auto;line-height:1.5;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent}
+textarea::-webkit-scrollbar{width:4px}
+textarea::-webkit-scrollbar-track{background:transparent}
+textarea::-webkit-scrollbar-thumb{background:rgba(255,255,255,.22);border-radius:99px}
+textarea::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.35)}
