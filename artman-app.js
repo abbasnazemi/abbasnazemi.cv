@@ -1,6 +1,9 @@
 /* Artman cumulative update — additive layer, existing skeleton untouched */
 (function(){
 "use strict";
+/* Contact guard (30 Dec 2026): Telegram icon always opens order bot, never personal/Saved Messages. */
+document.querySelectorAll('a[aria-label="Telegram"]').forEach(a=>{a.href="https://t.me/artmanstudio_bot";});
+
 const WA="https://wa.me/989393938385", MAIL="hello@abbasnazemi.cv";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
