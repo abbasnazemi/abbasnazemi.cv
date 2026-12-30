@@ -287,9 +287,9 @@ function sample(){
   const prof=store.get("artman-profile",null);
   open(`<h3>Free samples</h3><p>3 designs are free for everyone. Sign up and 3 more designs are yours as a special offer, in your profile.</p>
    <h4 class="sample-h">Free now — download &amp; print</h4>
-   ${FREE_SAMPLES.map(f=>`<div class="summary-line sample-row"><span class="sample-name"><b>${f.code}</b> ${f.name} · ${f.size}</span><a class="primary sample-dl" href="${f.href}" download>Download STL</a></div>`).join("")}
+   ${FREE_SAMPLES.map(f=>`<div class="summary-line sample-row"><span class="sample-name"><b>${f.code} · ${f.name}</b><small>${f.size}</small></span><a class="primary sample-dl" href="${f.href}" download>Download STL</a></div>`).join("")}
    <h4 class="sample-h">Special offer after sign-up</h4>
-   ${GIFT_SAMPLES.map(f=>`<div class="summary-line sample-row"><span class="sample-name"><b>${f.code}</b> ${f.name}</span><span class="sample-state">${prof?.verified?"In your profile ✓":"After sign-up"}</span></div>`).join("")}
+   ${GIFT_SAMPLES.map(f=>`<div class="summary-line sample-row"><span class="sample-name"><b>${f.code} · ${f.name}</b><small>Special offer</small></span><span class="sample-state">${prof?.verified?"In your profile ✓":"After sign-up"}</span></div>`).join("")}
    <p style="margin-top:12px">Print guide: PLA+, 40% infill, 0.2 mm layer height.</p>
    ${prof?.verified?`<div class="row"><button class="primary" id="sm-account">Open my profile</button></div>`
     :`<div class="row"><button class="primary" id="sm-signup">Sign up &amp; get 3 more free</button></div>`}`);
