@@ -113,7 +113,7 @@ img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-tou
 @media(max-width:560px){.float-bar{gap:10px;padding:10px 10px 10px 16px;bottom:12px}.float-stats{font-size:13px}.float-add{padding:12px 16px;font-size:14px}.float-cart{padding:11px 13px;font-size:14px}}
 
 .menu-divider{height:1px;background:rgba(255,255,255,.16);margin:8px 10px}
-.float-bar.cart-ready .float-add{display:none}
+.float-bar.cart-ready:not(.has-pending) .float-add{display:none}
 .float-bar{box-sizing:border-box}
 @media(max-width:560px){.float-stats{font-size:12px}.float-add{padding:11px 12px}.float-cart{gap:5px;padding:10px 11px}}
 

@@ -103,7 +103,7 @@ let lockedY=null;
 const lockScroll=()=>{if(lockedY!==null)return;lockedY=window.scrollY||0;document.documentElement.classList.add("modal-lock");document.body.classList.add("modal-lock");document.body.style.top=(-lockedY)+"px";};
 const unlockScroll=()=>{if(lockedY===null)return;const y=lockedY;lockedY=null;document.documentElement.classList.remove("modal-lock");document.body.classList.remove("modal-lock");document.body.style.top="";window.scrollTo(0,y);};
 const open=html=>{body.innerHTML=html;wrap.classList.add("open");lockScroll();const f=body.querySelector("input,button:not(.close)");if(f)f.focus({preventScroll:true});};
-const close=()=>{wrap.classList.remove("open");unlockScroll();};
+const close=()=>{wrap.classList.remove("open");unlockScroll();const t=document.querySelector(".cart-toast");if(t)t.classList.remove("show");};
 wrap.addEventListener("click",e=>{if(e.target===wrap||e.target.closest(".close"))close();});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")close();});
 
@@ -176,9 +176,9 @@ function summary(sel){
   mail.onclick=()=>{saveOrder(sel,"Email");location.href=`mailto:${MAIL}?subject=${encodeURIComponent("Artman Studio order")}&body=${encodeURIComponent(orderText(sel,prof))}`;};
   const go=$("#go-signup");if(go)go.onclick=e=>{e.preventDefault();signup(()=>summary(sel));};
 }
-function signup(after,keep){
+function signup(after,keep,note){
   const prof=keep||store.get("artman-profile",{})||{};
-  open(`<h3>Sign up</h3><p>Your details are only used for your order and files.</p>
+  open(`<h3>Sign up</h3><p>${note||"Your details are only used for your order and files."}</p>
    <label>Name / username</label><input type="text" id="su-name" autocomplete="name" value="${prof.name||""}">
    <label>Email</label><input type="email" id="su-email" autocomplete="email" value="${prof.email||""}">
    <label>WhatsApp number (with country code)</label><input type="tel" id="su-wa" autocomplete="tel" value="${prof.whatsapp||""}">
@@ -400,37 +400,81 @@ function bindManualDownloads(prof){
   document.body.appendChild(bar);
   const stats=$("#float-stats"), addBtn=$("#float-add"), floatCart=$("#float-cart");
   const selected=()=>items.filter(x=>x.box.checked);
-  const isMini=sel=>sel.length===10&&sel.every(x=>/^CT\d+$/.test(x.item.id));
-  function refresh(){
-    const sel=selected(), total=isMini(sel)?19:sel.reduce((a,x)=>a+x.item.price,0);
-    stats.textContent=sel.length+" selected · "+fmt(total)+" USDT"+(isMini(sel)?" · Mini-bundle":"");
-    addBtn.disabled=!sel.length;
-    bar.classList.toggle("has-selection",sel.length>0);
-  }
-  items.forEach(x=>x.box.addEventListener("change",()=>{
+  const isCT=x=>/^CT\d+$/.test(x.item.id);
+  const isMini=sel=>sel.length===10&&sel.every(isCT);
+  /* Cart state on cards (Abbas, 30 Dec 2026): anything already in the cart
+     stays ticked on every page, so returning from the cart (Keep shopping)
+     shows previous choices and they cannot be picked twice by mistake.
+     Unticking a cart item removes it from the cart at once; new ticks are
+     a pending selection added with the one Add to cart button. */
+  const miniCodes=cart=>{const m=cart.find(i=>/^PKG-MINI10-/.test(i.id));return m?m.id.replace("PKG-MINI10-","").split("-"):[];};
+  const inCart=x=>{const cart=getCart();return cart.some(i=>i.id===x.item.id)||miniCodes(cart).includes(x.item.id);};
+  function syncCard(x){
     const card=x.box.closest(".design,.card,.pkg-select");
     if(card)card.classList.toggle("selected",x.box.checked);
+    const tick=x.box.closest(".card-tick");
+    if(tick)tick.setAttribute("aria-checked",String(x.box.checked));
+  }
+  function syncFloatCart(){
+    const n=getCart().length;
+    $("#float-cart-count").textContent=n;
+    floatCart.hidden=!n;
+    bar.classList.toggle("cart-ready",n>0);
+  }
+  function refresh(){
+    const sel=selected(), pending=sel.filter(x=>!inCart(x)), inSel=sel.filter(inCart);
+    if(pending.length){
+      /* Pending price: reaching 10 ticked designs in total (cart + new)
+         becomes the 19 USDT mini-bundle. */
+      const mini=isMini(sel)&&!getCart().some(i=>/^PKG-MINI10-/.test(i.id));
+      const total=mini?19:pending.reduce((a,x)=>a+x.item.price,0);
+      stats.textContent=pending.length+" selected · "+fmt(total)+" USDT"+(mini?" · Mini-bundle":"")+(inSel.length?" · "+inSel.length+" in cart":"");
+    }else if(inSel.length){
+      const cart=getCart(),total=cart.reduce((a,i)=>a+i.price,0);
+      stats.textContent=inSel.length+" in cart · "+fmt(total)+" USDT";
+    }else stats.textContent="0 selected · 0 USDT";
+    addBtn.disabled=!pending.length;
+    bar.classList.toggle("has-selection",sel.length>0);
+    bar.classList.toggle("has-pending",pending.length>0);
+    syncFloatCart();
+  }
+  /* Restore ticks from the cart on page load (singles, packages, package
+     pages, cutters home): previous choices stay selected. */
+  items.forEach(x=>{if(inCart(x)){x.box.checked=true;syncCard(x);}});
+  items.forEach(x=>x.box.addEventListener("change",()=>{
+    if(!x.box.checked&&inCart(x)){
+      /* Unticking removes it from the cart. Removing one design of a
+         mini-bundle dissolves the bundle; the other nine stay ticked as a
+         pending selection the customer can re-add or adjust. */
+      let cart=getCart();
+      if(miniCodes(cart).includes(x.item.id))cart=cart.filter(i=>!/^PKG-MINI10-/.test(i.id));
+      else cart=cart.filter(i=>i.id!==x.item.id);
+      setCart(cart);
+      toast(x.item.name+" removed from your cart.");
+    }
+    syncCard(x);
     refresh();
   }));
   addBtn.onclick=()=>{
-    const sel=selected();if(!sel.length)return;
-    const cart=getCart();let added=0;
-    if(isMini(sel)){
+    const sel=selected(), pending=sel.filter(x=>!inCart(x));
+    if(!pending.length)return;
+    let cart=getCart();let added=0;
+    if(isMini(sel)&&!cart.some(i=>/^PKG-MINI10-/.test(i.id))){
+      /* 10 ticked designs -> one mini-bundle item; any of them already in
+         the cart individually are replaced by the bundle, never duplicated. */
       const codes=sel.map(x=>x.item.id);
-      const mini={id:"PKG-MINI10-"+codes.join("-"),name:"Mini-bundle — any 10 designs ("+codes.join(", ")+") (personal licence)",price:19};
-      if(!cart.some(i=>i.id===mini.id)){cart.push(mini);added++;}
-      sel.forEach(x=>{x.box.checked=false;const card=x.box.closest(".design,.card,.pkg-select");if(card)card.classList.remove("selected");});
+      cart=cart.filter(i=>!codes.includes(i.id));
+      cart.push({id:"PKG-MINI10-"+codes.join("-"),name:"Mini-bundle — any 10 designs ("+codes.join(", ")+") (personal licence)",price:19});
+      added=pending.length;
     }else{
-    sel.forEach(x=>{if(!cart.some(i=>i.id===x.item.id)){cart.push(x.item);added++;}x.box.checked=false;const card=x.box.closest(".design,.card,.pkg-select");if(card)card.classList.remove("selected");});
+      pending.forEach(x=>{if(!cart.some(i=>i.id===x.item.id)){cart.push(x.item);added++;}});
     }
-    setCart(cart);refresh();
-    const n=getCart().length,total=getCart().reduce((a,i)=>a+i.price,0);
-    $("#float-cart-count").textContent=n;
-    stats.textContent="Cart · "+n+" item"+(n>1?"s":"")+" · "+fmt(total)+" USDT";
-    floatCart.hidden=false;bar.classList.add("cart-ready");
+    setCart(cart);
+    /* Ticks stay on: they now show what is in the cart. */
+    sel.forEach(syncCard);
+    refresh();
     toast(added?added+" item"+(added>1?"s":"")+" added to your cart.":"Already in your cart.");
   };
-  if(getCart().length){$("#float-cart-count").textContent=getCart().length;floatCart.hidden=false;}
   /* No shopping float bar over the Free samples section (Abbas, 28 Dec):
      samples are direct download / sign-up gift, not cart items. The bar
      returns as soon as the order section is on screen. */
@@ -479,7 +523,7 @@ function renderCartPage(){
    <div class="summary-line total-line"><span>${cart.length} item${cart.length>1?"s":""} · STL licence</span><b>Total ${fmt(total)} USDT</b></div>
    <label class="terms"><input type="checkbox" id="cart-terms"><span>I accept the <a href="#" id="cart-terms-link">site terms, privacy &amp; licence</a>.</span></label>
    <div class="row cart-row"><button class="primary cart-btn" id="cart-continue" disabled>Continue</button>
-   <a class="ghost cart-btn" href="singles.html">Keep shopping</a></div>`;
+   <a class="ghost cart-btn" href="cutters.html">Keep shopping</a></div>`;
   $$(".remove-item").forEach(b=>b.onclick=()=>{const c=getCart();c.splice(+b.dataset.ix,1);setCart(c);renderCartPage();});
   const ra=$("#cart-remove-all"); if(ra)ra.onclick=()=>{setCart([]);renderCartPage();};
   const terms=$("#cart-terms"), cont=$("#cart-continue");
@@ -487,7 +531,7 @@ function renderCartPage(){
   $("#cart-terms-link").onclick=e=>{e.preventDefault();showTerms(()=>{});};
   cont.onclick=()=>{
     const prof=store.get("artman-profile",null);
-    if(!prof||!prof.verified){signup(()=>renderPaymentPage());toast("Sign up first so your downloads can live in your profile.");return;}
+    if(!prof||!prof.verified){signup(()=>renderPaymentPage(),null,"Sign up first so your downloads can live in your profile. Your details are only used for your order and files.");return;}
     renderPaymentPage();
   };
 }
