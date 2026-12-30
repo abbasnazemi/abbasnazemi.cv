@@ -60,10 +60,11 @@ if(/cutters\.html$/.test(location.pathname)){
     const sec=document.createElement("section");sec.className="samples-sec";sec.id="free-samples";
     sec.innerHTML=`<h2>Free samples</h2>
      <p>Print 3 designs free before you buy — and get 3 more as a special offer after sign-up.</p>
-     <div class="samples-grid">
-      ${FREE_SAMPLES.map(f=>`<div class="sample-card"><img src="images/${f.code}.jpg" alt="${f.code} ${f.name} clay cutter" loading="lazy"><b>${f.code} · ${f.name}</b><span>${f.size}</span><a class="sample-btn" href="${f.href}" download>Download free STL</a></div>`).join("")}
-      ${GIFT_SAMPLES.map(f=>`<div class="sample-card locked"><img src="images/${f.code}.jpg" alt="${f.code} ${f.name} clay cutter" loading="lazy"><b>${f.code} · ${f.name}</b><span>Special offer after sign-up</span><button class="sample-btn" data-action="sample">Unlock after sign-up</button></div>`).join("")}
-     </div>`;
+     <div class="samples-row">
+      ${FREE_SAMPLES.map(f=>`<div class="sample-card"><img src="images/${f.code}.jpg" alt="${f.code} ${f.name} clay cutter" loading="lazy"><b>${f.code} · ${f.name}</b><span>${f.size}</span><em class="sample-tag free">Free</em></div>`).join("")}
+      ${GIFT_SAMPLES.map(f=>`<div class="sample-card locked"><img src="images/${f.code}.jpg" alt="${f.code} ${f.name} clay cutter" loading="lazy"><b>${f.code} · ${f.name}</b><span>Special offer</span><em class="sample-tag">After sign-up</em></div>`).join("")}
+     </div>
+     <button class="sample-btn samples-cta" data-action="sample">Download for free</button>`;
     main.insertBefore(sec,main.firstChild);
   }
 }
@@ -281,9 +282,9 @@ function sample(){
   const prof=store.get("artman-profile",null);
   open(`<h3>Free samples</h3><p>3 designs are free for everyone. Sign up and 3 more designs are yours as a special offer, in your profile.</p>
    <h4 class="sample-h">Free now — download &amp; print</h4>
-   ${FREE_SAMPLES.map(f=>`<div class="summary-line"><span><b>${f.code}</b> ${f.name} · ${f.size}</span><a class="primary sample-dl" href="${f.href}" download>Download STL</a></div>`).join("")}
+   ${FREE_SAMPLES.map(f=>`<div class="summary-line sample-row"><span class="sample-name"><b>${f.code}</b> ${f.name} · ${f.size}</span><a class="primary sample-dl" href="${f.href}" download>Download STL</a></div>`).join("")}
    <h4 class="sample-h">Special offer after sign-up</h4>
-   ${GIFT_SAMPLES.map(f=>`<div class="summary-line"><span><b>${f.code}</b> ${f.name}</span><b>${prof?.verified?"In your profile ✓":"After sign-up"}</b></div>`).join("")}
+   ${GIFT_SAMPLES.map(f=>`<div class="summary-line sample-row"><span class="sample-name"><b>${f.code}</b> ${f.name}</span><span class="sample-state">${prof?.verified?"In your profile ✓":"After sign-up"}</span></div>`).join("")}
    <p style="margin-top:12px">Print guide: PLA+, 40% infill, 0.2 mm layer height.</p>
    ${prof?.verified?`<div class="row"><button class="primary" id="sm-account">Open my profile</button></div>`
     :`<div class="row"><button class="primary" id="sm-signup">Sign up &amp; get 3 more free</button></div>`}`);
