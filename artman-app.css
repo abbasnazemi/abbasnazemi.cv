@@ -268,3 +268,12 @@ body.modal-lock .menu-btn,body.modal-lock .home-icon,body.modal-lock .menu,body.
 .card-tick input[type=checkbox]:checked::after,.pkg-select input[type=checkbox]:checked::after,.design input[type=checkbox]:checked::after{content:"✓";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#06281c;font-size:15px;font-weight:900;line-height:1}
 .card-tick:has(input:checked){border-color:#2ee6a8!important;color:#2ee6a8}
 .card-tick input[type=checkbox]{pointer-events:none}
+
+/* Circle checkboxes everywhere (Abbas, 30 Dec 2026) */
+input[type=checkbox]{appearance:none!important;-webkit-appearance:none!important;width:22px;height:22px;min-width:22px;border:2px solid rgba(255,255,255,.55);border-radius:50%!important;background:rgba(255,255,255,.06);backdrop-filter:blur(6px);cursor:pointer;position:relative;flex:0 0 auto;margin:0;transition:background .18s ease,border-color .18s ease,transform .12s ease;vertical-align:middle}
+input[type=checkbox]:hover{border-color:rgba(46,230,168,.8)}
+input[type=checkbox]:active{transform:scale(.9)}
+input[type=checkbox]:checked{background:#2ee6a8;border-color:#2ee6a8;box-shadow:0 0 0 3px rgba(46,230,168,.18)}
+input[type=checkbox]:checked::after{content:"✓";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#06281c;font-size:14px;font-weight:900;line-height:1}
+input[type=checkbox]:focus-visible{outline:2px solid rgba(46,230,168,.7);outline-offset:2px}
+#cart-page .terms input[type=checkbox]{width:20px;height:20px;min-width:20px}
