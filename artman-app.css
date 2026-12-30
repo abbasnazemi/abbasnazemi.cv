@@ -234,3 +234,31 @@ body.modal-lock .float-bar,body.modal-lock .float-cart{display:none!important}
 /* fixed menu/home stay readable over scrolled content */
 .menu-btn,.home-icon{background:rgba(8,14,34,.97)!important;box-shadow:0 6px 22px rgba(0,0,0,.45)}
 @media(max-width:560px){.cart-item-name{font-size:14.5px}.cart-list{padding:4px 14px}.remove-item{padding:7px 13px}}
+
+/* Mizo independent review D1-D9 fixes (30 Dec 2026) */
+/* D1 last sample card never clipped against container edge */
+.samples-row{padding:4px 18px 14px;scroll-padding-inline:18px}
+@media(min-width:900px){.sample-card{flex-basis:158px}.samples-row{justify-content:flex-start}}
+/* D2 footer fully readable above floating bar at end of scroll */
+body:has(.float-bar){padding-bottom:118px}
+body:has(.float-bar) footer{padding-bottom:44px}
+/* D3 QA form fields glass/dark like rest of site; headings contrast */
+select,textarea{background:rgba(5,10,22,.55)!important;color:#eef2fb!important;border:1px solid rgba(255,255,255,.2)!important;border-radius:14px!important;font-size:16px}
+select option{background:#0d1730;color:#eef2fb}
+textarea::placeholder{color:#93a7c9}
+h2{color:#f4f7ff!important}.sub{color:#b9c8e6!important}
+/* D4 terms scrollbar thin dark glass */
+.terms-scroll,.glass{scrollbar-width:thin;scrollbar-color:rgba(46,230,168,.45) rgba(255,255,255,.06)}
+.terms-scroll::-webkit-scrollbar,.glass::-webkit-scrollbar{width:6px}
+.terms-scroll::-webkit-scrollbar-track,.glass::-webkit-scrollbar-track{background:rgba(255,255,255,.06);border-radius:99px}
+.terms-scroll::-webkit-scrollbar-thumb,.glass::-webkit-scrollbar-thumb{background:rgba(46,230,168,.45);border-radius:99px}
+/* D5 cart agree row readable like signup; no gap before final period */
+.terms{font-size:15px}
+.terms>span{display:block!important;min-height:0}
+#cart-page .terms{font-size:15.5px;color:#eef2fb}
+#cart-page .terms input[type=checkbox]{width:20px!important;height:20px!important;min-width:20px;flex-basis:20px}
+/* D6 added-to-cart toast sits above floating bar, never overlapping */
+.cart-toast{bottom:106px;z-index:130}
+@media(max-width:560px){.cart-toast{bottom:118px}}
+/* D7 header pills/logo hidden while any glass window is open */
+body.modal-lock .menu-btn,body.modal-lock .home-icon,body.modal-lock .menu,body.modal-lock header{opacity:0!important;visibility:hidden!important;pointer-events:none!important}

@@ -302,7 +302,7 @@ function sample(){
 }
 document.addEventListener("click",e=>{
   const a=e.target.closest("[data-action]");if(!a)return;e.preventDefault();
-  if(menu)menu.classList.remove("open");
+  if(menu)menu.classList.remove("open");const mb=document.querySelector(".menu-btn");if(mb){mb.classList.remove("open");mb.setAttribute("aria-expanded","false");}
   if(a.dataset.action==="cart"){location.href="cart.html";return;} a.dataset.action==="sample"?sample():account();
 });
 /* Image protection (Abbas): block right-click / drag / long-press save on
