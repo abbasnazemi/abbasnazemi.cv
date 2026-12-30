@@ -1,12 +1,12 @@
 {
   "name": "Artman Studio",
-  "short_name": "Artman Studio",
+  "short_name": "Artman",
   "description": "Artman Studio by Abbas Nazemi \u2014 original designs, digital files, tools and custom-made ideas.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#0a1128",
-  "theme_color": "#0a1128",
+  "background_color": "#060d20",
+  "theme_color": "#060d20",
   "icons": [
     {
       "src": "/icon.svg",
@@ -15,10 +15,10 @@
       "purpose": "any"
     },
     {
-      "src": "/artman-logo.png",
-      "sizes": "400x400",
-      "type": "image/png",
-      "purpose": "any maskable"
+      "src": "/icon-maskable.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
     }
   ]
 }
