@@ -55,7 +55,7 @@ img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-tou
 .samples-row{display:flex;gap:14px;margin-top:16px;overflow-x:auto;padding:4px 2px 14px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
 .sample-card{flex:0 0 168px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px;border:1px solid rgba(255,255,255,.12);border-radius:16px;background:rgba(255,255,255,.04);text-align:center}
 .sample-card img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px}
-.sample-card.locked img{filter:saturate(.55) brightness(.8)}
+/* gift sample photos stay fully clear (Abbas, 30 Dec 2026) */
 .sample-card span{color:#93a7c9;font-size:13px}
 .sample-h{margin:18px 0 4px;color:#eef2fb}
 .cart-toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,80px);z-index:120;background:#0d2b21;color:#eafff5;border:1px solid rgba(46,230,168,.55);border-radius:999px;padding:12px 20px;font-size:15px;box-shadow:0 14px 40px rgba(0,0,0,.45);transition:transform .3s ease;max-width:92vw;text-align:center}
@@ -158,3 +158,12 @@ img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-tou
 .samples-row{scrollbar-width:none}
 .samples-row::-webkit-scrollbar{display:none}
 .sample-card b{white-space:nowrap;font-size:14px}
+
+/* Free samples: clear photos + obvious horizontal scroll (Abbas, 30 Dec 2026) */
+.sample-card img{filter:none;opacity:1}
+.samples-dots{display:flex;justify-content:center;gap:7px;margin-top:2px}
+.samples-dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.28);transition:all .25s}
+.samples-dots i.on{width:20px;border-radius:99px;background:#2ee6a8}
+.samples-hint{margin:7px 0 2px;color:#93a7c9;font-size:13px;font-weight:600}
+.samples-hint span{color:#2ee6a8;font-size:16px;font-weight:800}
+@media(max-width:560px){.sample-card{flex-basis:calc((100% - 28px)/2.35)}}

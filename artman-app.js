@@ -62,9 +62,14 @@ if(/cutters\.html$/.test(location.pathname)){
      <p>Print 3 designs free before you buy — and get 3 more as a special offer after sign-up.</p>
      <div class="samples-row">
       ${FREE_SAMPLES.map(f=>`<div class="sample-card"><img src="images/${f.code}.jpg" alt="${f.code} ${f.name} clay cutter" loading="lazy"><b>${f.code} · ${f.name}</b><span>${f.size}</span><em class="sample-tag free">Free</em></div>`).join("")}
-      ${GIFT_SAMPLES.map(f=>`<div class="sample-card locked"><img src="images/${f.code}.jpg" alt="${f.code} ${f.name} clay cutter" loading="lazy"><b>${f.code} · ${f.name}</b><span>Special offer</span><em class="sample-tag">After sign-up</em></div>`).join("")}
+      ${GIFT_SAMPLES.map(f=>`<div class="sample-card"><img src="images/${f.code}.jpg" alt="${f.code} ${f.name} clay cutter" loading="lazy"><b>${f.code} · ${f.name}</b><span>Special offer</span><em class="sample-tag">After sign-up</em></div>`).join("")}
      </div>
+     <div class="samples-dots" aria-hidden="true">${"<i></i>".repeat(6)}</div>
+     <p class="samples-hint">6 designs · swipe to see all <span>›</span></p>
      <button class="sample-btn samples-cta" data-action="sample">Download for free</button>`;
+    const row=sec.querySelector(".samples-row"),dots=[...sec.querySelectorAll(".samples-dots i")];
+    const mark=()=>{const max=row.scrollWidth-row.clientWidth;const i=max>4?Math.round(row.scrollLeft/max*5):0;dots.forEach((d,k)=>d.classList.toggle("on",k===i));};
+    row.addEventListener("scroll",mark,{passive:true});requestAnimationFrame(mark);
     main.insertBefore(sec,main.firstChild);
   }
 }
