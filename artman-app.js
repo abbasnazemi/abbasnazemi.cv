@@ -461,18 +461,22 @@ function renderCartPage(){
   const host=$("#cart-page");if(!host)return;
   const cart=getCart(), total=cart.reduce((a,i)=>a+i.price,0);
   if(!cart.length){
-    host.innerHTML=`<h1>Your cart</h1><p>Your cart is empty.</p>
+    host.innerHTML=`<h1 class="cart-title"><svg class="cart-title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 3h2l2.4 12.2a1.5 1.5 0 0 0 1.5 1.2h7.9a1.5 1.5 0 0 0 1.5-1.2L20 7H6"/></svg>Your cart</h1><p class="cart-intro">Your cart is empty.</p>
      <div class="row cart-row"><a class="primary cart-btn" href="singles.html">Individual designs</a>
      <a class="blue cart-btn" href="cutters.html">Packages</a></div>`;
     return;
   }
-  host.innerHTML=`<h1>Your cart</h1><p>Check your order list, accept the site terms, then continue to payment.</p>
-   ${cart.map((i,ix)=>`<div class="summary-line"><span><b>${i.name}</b></span><span><b>${i.price} USDT</b> <button class="remove-item" data-ix="${ix}" aria-label="Remove ${i.name}">Remove</button></span></div>`).join("")}
+  host.innerHTML=`<h1 class="cart-title"><svg class="cart-title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 3h2l2.4 12.2a1.5 1.5 0 0 0 1.5 1.2h7.9a1.5 1.5 0 0 0 1.5-1.2L20 7H6"/></svg>Your cart</h1><p class="cart-intro">Check your order list, accept the site terms, then continue to payment.</p>
+   <div class="cart-list-head"><span>${cart.length} item${cart.length>1?"s":""}</span><button class="remove-all" id="cart-remove-all" type="button">Remove all</button></div>
+   <div class="cart-list">
+   ${cart.map((i,ix)=>`<div class="summary-line cart-line"><span class="cart-item-name"><b>${i.name}</b></span><span class="cart-item-side"><b class="cart-item-price">${i.price} USDT</b> <button class="remove-item" data-ix="${ix}" aria-label="Remove ${i.name}">Remove</button></span></div>`).join("")}
+   </div>
    <div class="summary-line total-line"><span>${cart.length} item${cart.length>1?"s":""} · STL licence</span><b>Total ${fmt(total)} USDT</b></div>
    <label class="terms"><input type="checkbox" id="cart-terms"><span>I accept the <a href="#" id="cart-terms-link">site terms, privacy &amp; licence</a>.</span></label>
    <div class="row cart-row"><button class="primary cart-btn" id="cart-continue" disabled>Continue</button>
    <a class="ghost cart-btn" href="singles.html">Keep shopping</a></div>`;
   $$(".remove-item").forEach(b=>b.onclick=()=>{const c=getCart();c.splice(+b.dataset.ix,1);setCart(c);renderCartPage();});
+  const ra=$("#cart-remove-all"); if(ra)ra.onclick=()=>{setCart([]);renderCartPage();};
   const terms=$("#cart-terms"), cont=$("#cart-continue");
   terms.addEventListener("change",()=>{cont.disabled=!terms.checked;});
   $("#cart-terms-link").onclick=e=>{e.preventDefault();showTerms(()=>{});};

@@ -214,3 +214,23 @@ body.modal-lock{position:fixed;left:0;right:0;width:100%}
 .terms input{margin:0;flex:0 0 22px}
 .terms span{line-height:1.45}
 body.modal-lock .float-bar,body.modal-lock .float-cart{display:none!important}
+
+/* Cart polish + checkbox alignment everywhere (Abbas, 30 Dec 2026) */
+.terms,.glass label.terms{display:flex!important;align-items:center!important;gap:10px}
+.terms input[type=checkbox]{width:22px!important;height:22px!important;min-width:22px;flex:0 0 22px;margin:0!important;accent-color:#2ee6a8;vertical-align:middle}
+.terms>span{display:flex;align-items:center;flex-wrap:wrap;gap:4px;line-height:1.45;min-height:22px}
+.cart-title{display:flex;align-items:center;gap:14px}
+.cart-title-icon{width:34px;height:34px;color:#2ee6a8;flex:0 0 auto}
+.cart-intro{margin:10px 0 30px!important;color:#c7d4f2}
+.cart-list-head{display:flex;align-items:center;justify-content:space-between;margin:0 2px 10px;color:#93a7c9;font-size:14px}
+.remove-all{background:rgba(255,77,109,.10);border:1px solid rgba(255,77,109,.35);color:#ff8fa3;border-radius:999px;padding:7px 16px;font-size:13.5px;cursor:pointer;min-height:36px}
+.remove-all:hover{background:rgba(255,77,109,.2)}
+.cart-list{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.09);border-radius:18px;padding:6px 18px}
+.cart-line{align-items:center;padding:13px 0}
+.cart-item-name{min-width:0}
+.cart-item-side{display:flex;align-items:center;gap:12px;flex:0 0 auto}
+.cart-item-price{white-space:nowrap}
+.remove-item{min-height:38px}
+/* fixed menu/home stay readable over scrolled content */
+.menu-btn,.home-icon{background:rgba(8,14,34,.97)!important;box-shadow:0 6px 22px rgba(0,0,0,.45)}
+@media(max-width:560px){.cart-item-name{font-size:14.5px}.cart-list{padding:4px 14px}.remove-item{padding:7px 13px}}
