@@ -303,3 +303,16 @@ label:has(>textarea),label:has(>select){display:block;max-width:100%;box-sizing:
 .sample-card b{white-space:normal;line-height:1.25;min-height:2.5em;display:flex;align-items:center;justify-content:center;text-overflow:clip}
 @media(min-width:900px){.design span{flex-wrap:nowrap;white-space:nowrap;font-size:12.5px;gap:6px}}
 @media(min-width:900px){.design>span{flex-wrap:nowrap!important;white-space:nowrap!important}.design>span>br{display:none!important}}
+
+/* Custom design highlight (Abbas 30 Dec): prominent but minimal */
+.custom-card{display:flex;gap:20px;align-items:flex-start;text-align:left;margin-top:28px;padding:28px!important;border:1px solid rgba(46,230,168,.55)!important;background:linear-gradient(135deg,rgba(46,230,168,.14),rgba(56,182,255,.10) 55%,rgba(255,255,255,.03))!important;box-shadow:0 0 0 1px rgba(46,230,168,.18),0 18px 44px rgba(46,230,168,.14)}
+.custom-icon{flex:0 0 auto;width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#06281c;background:linear-gradient(135deg,#2ee6a8,#38b6ff);box-shadow:0 10px 26px rgba(46,230,168,.35)}
+.custom-body{min-width:0;flex:1}
+.custom-eyebrow{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:#2ee6a8;margin-bottom:8px}
+.custom-card h3{margin:0 0 8px;font-size:24px;line-height:1.25;color:#fff}
+.custom-card p{margin:0;color:#d7e2f5;font-size:15.5px;line-height:1.75}
+.custom-actions{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:18px}
+.custom-price{display:inline-flex;align-items:center;gap:6px;padding:10px 18px;border-radius:999px;border:1px solid rgba(56,182,255,.55);color:#cfe9ff;font-size:15px;background:rgba(10,18,40,.45)}
+.custom-price b{color:#38b6ff;font-size:19px}
+.custom-cta{margin:0!important;min-width:210px}
+@media(max-width:640px){.custom-card{flex-direction:column;gap:16px;padding:24px!important}.custom-card h3{font-size:21px}.custom-actions{flex-direction:column;align-items:stretch}.custom-price,.custom-cta{justify-content:center;text-align:center;width:100%;box-sizing:border-box}}
