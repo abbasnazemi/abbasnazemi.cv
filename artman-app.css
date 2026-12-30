@@ -289,3 +289,15 @@ input[type=checkbox]:focus-visible{outline:2px solid rgba(46,230,168,.7);outline
 /* QA form fields never overflow (found in all-pages check, 30 Dec 2026) */
 textarea,select,input{max-width:100%;box-sizing:border-box}
 label:has(>textarea),label:has(>select){display:block;max-width:100%;box-sizing:border-box}
+
+/* Free samples: every card + photo exactly equal (Abbas, 30 Dec 2026).
+   Bug: nowrap name text stretched flex cards past their basis on mobile
+   (CT01 Half-circle 145.6px vs CT07 Circle 121.7px), so photos differed. */
+.samples-row{align-items:stretch}
+.sample-card{flex:0 0 168px;width:168px;min-width:0;box-sizing:border-box}
+.sample-card img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;flex:0 0 auto}
+.sample-card b,.sample-card span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.sample-card .sample-tag{margin-top:auto}
+@media(max-width:560px){.sample-card{flex-basis:calc((100% - 28px)/2.35);width:calc((100% - 28px)/2.35)}}
+@media(min-width:900px){.sample-card{flex-basis:158px;width:158px}}
+.sample-card b{white-space:normal;line-height:1.25;min-height:2.5em;display:flex;align-items:center;justify-content:center;text-overflow:clip}
