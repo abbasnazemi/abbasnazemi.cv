@@ -328,3 +328,8 @@ label:has(>textarea),label:has(>select){display:block;max-width:100%;box-sizing:
 .sample-modal .row{margin-top:12px}
 .sample-modal .row button{min-height:46px}
 @media(max-width:560px){.glass:has(.sample-modal){padding:16px 18px}.sample-modal .sample-dl,.sample-modal .sample-state{flex-basis:124px;width:124px}}
+
+/* Close button never overlaps modal text (Abbas 30 Dec): title had
+   padding-right but the description under it was full width, so its
+   second line ran under the X. Reserve the close column for both. */
+.glass-body h3,.glass-body h3+p,.sample-modal h3,.sample-modal h3+p{padding-right:54px}
