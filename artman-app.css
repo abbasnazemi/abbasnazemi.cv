@@ -262,3 +262,9 @@ h2{color:#f4f7ff!important}.sub{color:#b9c8e6!important}
 @media(max-width:560px){.cart-toast{bottom:118px}}
 /* D7 header pills/logo hidden while any glass window is open */
 body.modal-lock .menu-btn,body.modal-lock .home-icon,body.modal-lock .menu,body.modal-lock header{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+/* Clear green tick on every selectable card (Abbas, 30 Dec 2026) */
+.card-tick input[type=checkbox],.pkg-select input[type=checkbox],.design input[type=checkbox]{appearance:none;-webkit-appearance:none;width:22px;height:22px;min-width:22px;border:2px solid rgba(255,255,255,.55);border-radius:6px;background:rgba(5,10,22,.55);cursor:pointer;position:relative;flex:0 0 auto;margin:0}
+.card-tick input[type=checkbox]:checked,.pkg-select input[type=checkbox]:checked,.design input[type=checkbox]:checked{background:#2ee6a8;border-color:#2ee6a8}
+.card-tick input[type=checkbox]:checked::after,.pkg-select input[type=checkbox]:checked::after,.design input[type=checkbox]:checked::after{content:"✓";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#06281c;font-size:15px;font-weight:900;line-height:1}
+.card-tick:has(input:checked){border-color:#2ee6a8!important;color:#2ee6a8}
+.card-tick input[type=checkbox]{pointer-events:none}

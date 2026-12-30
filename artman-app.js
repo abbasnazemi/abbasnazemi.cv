@@ -369,9 +369,14 @@ function bindManualDownloads(prof){
     const pkg=PKG_CARDS[(card.getAttribute("href")||"").split("/").pop()];
     if(!pkg)return;
     card.classList.add("selectable-card");
-    const tick=document.createElement("label");tick.className="card-tick";
-    tick.innerHTML='<input type="checkbox" aria-label="Select '+pkg.name+'"><span>Select</span>';
-    tick.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();const b=tick.querySelector("input");if(e.target!==b)b.checked=!b.checked;b.dispatchEvent(new Event("change"));});
+    const tick=document.createElement("div");tick.className="card-tick";tick.setAttribute("role","checkbox");tick.setAttribute("aria-checked","false");tick.tabIndex=0;
+    tick.innerHTML='<input type="checkbox" tabindex="-1" aria-label="Select '+pkg.name+'"><span>Select</span>';
+    /* Bug fix (Abbas, 30 Dec 2026): a <label> inside the card <a> double-toggled
+       the box (label activation + preventDefault revert), so the card showed
+       selected while the checkbox stayed empty. One explicit toggle only. */
+    const flip=()=>{const b=tick.querySelector("input");const want=tick.getAttribute("aria-checked")!=="true";tick.setAttribute("aria-checked",String(want));setTimeout(()=>{b.checked=want;b.dispatchEvent(new Event("change"));},0);};
+    tick.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();flip();});
+    tick.addEventListener("keydown",e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();e.stopPropagation();flip();}});
     card.appendChild(tick);
     items.push({box:tick.querySelector("input"),item:{id:pkg.id,name:pkg.name,price:pkg.price}});
   });
