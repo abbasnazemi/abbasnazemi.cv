@@ -199,3 +199,18 @@ img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-tou
 .glass input[type=text],.glass input[type=email],.glass input[type=tel],#cart-page input[type=text]{border-radius:14px}
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid rgba(46,230,168,.75);outline-offset:3px}
 @media(max-width:560px){.float-bar{padding:10px 10px 10px 16px;gap:10px}.glass{padding:20px 18px}.sample-dl{padding:10px 14px}}
+
+/* Glass windows: scroll lock, pretty close, terms alignment (Abbas, 30 Dec 2026) */
+html.modal-lock,body.modal-lock{overflow:hidden!important;overscroll-behavior:none}
+body.modal-lock{position:fixed;left:0;right:0;width:100%}
+.glass-wrap{overscroll-behavior:contain;touch-action:none}
+.glass{position:relative;overscroll-behavior:contain;touch-action:auto;-webkit-overflow-scrolling:touch}
+.glass h3{padding-right:52px}
+.glass .close{position:absolute;top:14px;right:14px;float:none;flex:none;width:38px;height:38px;min-height:38px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 6px 18px rgba(0,0,0,.28);color:#eef2fb;cursor:pointer;transition:background .18s ease,transform .18s ease,border-color .18s ease;z-index:2}
+.glass .close svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.glass .close:hover{background:rgba(46,230,168,.20);border-color:rgba(46,230,168,.55);transform:rotate(90deg)}
+.glass .close:active{transform:scale(.94)}
+.terms,.glass label.terms{display:flex;align-items:center}
+.terms input{margin:0;flex:0 0 22px}
+.terms span{line-height:1.45}
+body.modal-lock .float-bar,body.modal-lock .float-cart{display:none!important}

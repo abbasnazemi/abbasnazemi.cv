@@ -95,11 +95,15 @@ $$("s").forEach(s=>{
 
 /* glass modal shell */
 const wrap=document.createElement("div");wrap.className="glass-wrap";wrap.setAttribute("role","dialog");wrap.setAttribute("aria-modal","true");
-wrap.innerHTML=`<div class="glass"><button class="close" aria-label="Close">×</button><div class="glass-body"></div></div>`;
+wrap.innerHTML=`<div class="glass"><button class="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="glass-body"></div></div>`;
 document.body.appendChild(wrap);
 const body=wrap.querySelector(".glass-body");
-const open=html=>{body.innerHTML=html;wrap.classList.add("open");const f=body.querySelector("input,button:not(.close)");if(f)f.focus();};
-const close=()=>wrap.classList.remove("open");
+/* Scroll lock (Abbas, 30 Dec 2026): page behind a glass window must not scroll */
+let lockedY=null;
+const lockScroll=()=>{if(lockedY!==null)return;lockedY=window.scrollY||0;document.documentElement.classList.add("modal-lock");document.body.classList.add("modal-lock");document.body.style.top=(-lockedY)+"px";};
+const unlockScroll=()=>{if(lockedY===null)return;const y=lockedY;lockedY=null;document.documentElement.classList.remove("modal-lock");document.body.classList.remove("modal-lock");document.body.style.top="";window.scrollTo(0,y);};
+const open=html=>{body.innerHTML=html;wrap.classList.add("open");lockScroll();const f=body.querySelector("input,button:not(.close)");if(f)f.focus({preventScroll:true});};
+const close=()=>{wrap.classList.remove("open");unlockScroll();};
 wrap.addEventListener("click",e=>{if(e.target===wrap||e.target.closest(".close"))close();});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")close();});
 
