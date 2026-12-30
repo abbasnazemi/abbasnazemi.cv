@@ -247,11 +247,12 @@ select,textarea{background:rgba(5,10,22,.55)!important;color:#eef2fb!important;b
 select option{background:#0d1730;color:#eef2fb}
 textarea::placeholder{color:#93a7c9}
 h2{color:#f4f7ff!important}.sub{color:#b9c8e6!important}
-/* D4 terms scrollbar thin dark glass */
-.terms-scroll,.glass{scrollbar-width:thin;scrollbar-color:rgba(46,230,168,.45) rgba(255,255,255,.06)}
-.terms-scroll::-webkit-scrollbar,.glass::-webkit-scrollbar{width:6px}
-.terms-scroll::-webkit-scrollbar-track,.glass::-webkit-scrollbar-track{background:rgba(255,255,255,.06);border-radius:99px}
-.terms-scroll::-webkit-scrollbar-thumb,.glass::-webkit-scrollbar-thumb{background:rgba(46,230,168,.45);border-radius:99px}
+/* modal scrollbar: thin, subtle, site-matched (Abbas 30 Dec: no thick green line) */
+.terms-scroll,.glass{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent}
+.terms-scroll::-webkit-scrollbar,.glass::-webkit-scrollbar{width:4px}
+.terms-scroll::-webkit-scrollbar-track,.glass::-webkit-scrollbar-track{background:transparent}
+.terms-scroll::-webkit-scrollbar-thumb,.glass::-webkit-scrollbar-thumb{background:rgba(255,255,255,.22);border-radius:99px}
+.terms-scroll::-webkit-scrollbar-thumb:hover,.glass::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.35)}
 /* D5 cart agree row readable like signup; no gap before final period */
 .terms{font-size:15px}
 .terms>span{display:block!important;min-height:0}
@@ -316,3 +317,14 @@ label:has(>textarea),label:has(>select){display:block;max-width:100%;box-sizing:
 .custom-price b{color:#38b6ff;font-size:19px}
 .custom-cta{margin:0!important;min-width:210px}
 @media(max-width:640px){.custom-card{flex-direction:column;gap:16px;padding:24px!important}.custom-card h3{font-size:21px}.custom-actions{flex-direction:column;align-items:stretch}.custom-price,.custom-cta{justify-content:center;text-align:center;width:100%;box-sizing:border-box}}
+
+/* Free samples modal fits mobile without scroll (Abbas 30 Dec) */
+.sample-modal h3{margin-bottom:2px}
+.sample-modal>p{font-size:13px;line-height:1.45}
+.sample-modal .sample-h{margin:12px 0 2px;font-size:15px}
+.sample-modal .summary-line{padding:6px 0}
+.sample-modal .sample-dl{height:42px;min-height:42px;flex-basis:132px;width:132px}
+.sample-modal .sample-state{flex-basis:132px;width:132px}
+.sample-modal .row{margin-top:12px}
+.sample-modal .row button{min-height:46px}
+@media(max-width:560px){.glass:has(.sample-modal){padding:16px 18px}.sample-modal .sample-dl,.sample-modal .sample-state{flex-basis:124px;width:124px}}
