@@ -552,10 +552,8 @@ function removeCartItem(ix){
   entry.timer=setTimeout(()=>{pendingRemovals.delete(key);renderCartPage();},5000);
   entry.tick=setInterval(()=>{
     const el=document.querySelector('[data-undo-count="'+key+'"]');
-    const bar=document.querySelector('[data-undo-bar="'+key+'"]');
     const left=Math.max(0,entry.deadline-Date.now());
     if(el)el.textContent=Math.ceil(left/1000);
-    if(bar)bar.style.width=(left/50)+"%";
     if(left<=0)clearInterval(entry.tick);
   },100);
   pendingRemovals.set(key,entry);
@@ -582,7 +580,7 @@ function renderCartPage(){
    <div class="cart-list-head"><span>${cart.length} item${cart.length!==1?"s":""}</span><button class="remove-all" id="cart-remove-all" type="button">Remove all</button></div>
    <div class="cart-list">
    ${(()=>{const rows=cart.map((i,ix)=>`<div class="summary-line cart-line"><span class="cart-item-name"><b>${i.name}</b></span><span class="cart-item-side"><b class="cart-item-price">${i.price} USDT</b> <button class="remove-item" data-ix="${ix}" aria-label="Remove ${i.name}">Remove</button></span></div>`);
-   [...pendingRemovals.values()].sort((a,b)=>a.index-b.index).forEach(e=>rows.splice(Math.min(e.index,rows.length),0,`<div class="summary-line cart-line undo-line"><span class="cart-item-name undo-name">Removed — ${e.item.name}</span><span class="cart-item-side"><button class="undo-item" data-undo="${e.key}" type="button">Undo <span class="undo-count" data-undo-count="${e.key}">${Math.max(1,Math.ceil((e.deadline-Date.now())/1000))}</span></button></span><span class="undo-progress"><span data-undo-bar="${e.key}"></span></span></div>`));
+   [...pendingRemovals.values()].sort((a,b)=>a.index-b.index).forEach(e=>rows.splice(Math.min(e.index,rows.length),0,`<div class="summary-line cart-line undo-line"><span class="cart-item-name undo-name">Removed — ${e.item.name}</span><span class="cart-item-side"><button class="undo-item" data-undo="${e.key}" type="button">Undo <span class="undo-count" data-undo-count="${e.key}">${Math.max(1,Math.ceil((e.deadline-Date.now())/1000))}</span></button></span></div>`));
    return rows.join("");})()}
    </div>
    <div class="summary-line total-line"><span>${cart.length} item${cart.length!==1?"s":""} · STL licence</span><b>Total ${fmt(total)} USDT</b></div>
