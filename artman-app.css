@@ -393,3 +393,22 @@ section[id]{scroll-margin-top:84px}
  .cart-item-name{flex:1 1 100%}
  .cart-item-side{margin-left:0;width:100%;justify-content:space-between}
 }
+
+/* Undo in Remove's exact place + border line circling the button,
+   finishing exactly with the 5s counter (Abbas, 31 Dec 2026).
+   Bug: the Undo row dropped the price and used a wider button, so the
+   button jumped left/wider than Remove and the row shifted. Now the row
+   keeps name+price and Remove/Undo share one fixed box; only the button
+   swaps. The ring is an SVG path around the pill: dashoffset 0->100
+   linear over 5s, negative delay = elapsed, so a re-render (another
+   removal) never restarts or desyncs it from the counter/deadline. */
+.remove-item,.undo-item{width:104px;height:38px;min-height:38px;padding:0;margin-left:10px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:6px;font:inherit;font-weight:700;flex:0 0 104px}
+.undo-item{position:relative;background:rgba(46,230,168,.16);color:#7df0c6;border:0;border-radius:999px;cursor:pointer;white-space:nowrap;overflow:visible}
+.undo-item:hover{background:rgba(46,230,168,.28)}
+.undo-ring{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.undo-ring-track{fill:none;stroke:rgba(46,230,168,.22);stroke-width:2.5}
+.undo-ring-line{fill:none;stroke:#2ee6a8;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:0;animation:undo-ring 5s linear forwards;animation-delay:calc(-1*var(--undo-elapsed,0ms))}
+@keyframes undo-ring{to{stroke-dashoffset:100}}
+.undo-line .cart-item-name b{color:#93a7c9;text-decoration:line-through;text-decoration-color:rgba(255,143,165,.7)}
+.undo-line .cart-item-price{color:#93a7c9}
+@media(max-width:560px){.remove-item,.undo-item{padding:0}}
