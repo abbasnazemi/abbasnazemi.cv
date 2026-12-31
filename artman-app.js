@@ -168,10 +168,13 @@ const body=wrap.querySelector(".glass-body");
 let lockedY=null;
 const lockScroll=()=>{if(lockedY!==null)return;lockedY=window.scrollY||0;document.documentElement.classList.add("modal-lock");document.body.classList.add("modal-lock");document.body.style.top=(-lockedY)+"px";};
 const unlockScroll=()=>{if(lockedY===null)return;const y=lockedY;lockedY=null;document.documentElement.classList.remove("modal-lock");document.body.classList.remove("modal-lock");document.body.style.top="";window.scrollTo(0,y);};
-const open=html=>{body.innerHTML=html;wrap.classList.add("open");lockScroll();const f=body.querySelector("input,button:not(.close)");if(f)f.focus({preventScroll:true});};
+/* Sign-up window (Abbas, 31 Dec 2026): clicking outside (or Escape) must
+   NOT close it — only the X button closes sign-up. Other windows keep
+   their usual outside-click close. */
+const open=(html,opts)=>{body.innerHTML=html;wrap.dataset.locked=(opts&&opts.locked)?"1":"";wrap.classList.add("open");lockScroll();const f=body.querySelector("input,button:not(.close)");if(f)f.focus({preventScroll:true});};
 const close=()=>{wrap.classList.remove("open");unlockScroll();const t=document.querySelector(".cart-toast");if(t)t.classList.remove("show");};
-wrap.addEventListener("click",e=>{if(e.target===wrap||e.target.closest(".close"))close();});
-document.addEventListener("keydown",e=>{if(e.key==="Escape")close();});
+wrap.addEventListener("click",e=>{if(e.target.closest(".close"))close();else if(e.target===wrap&&wrap.dataset.locked!=="1")close();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&wrap.dataset.locked!=="1")close();});
 
 /* terms & licence — version recorded with the customer's consent */
 const TERMS_VERSION="2026-12-28";
@@ -249,7 +252,7 @@ function signup(after,keep,note){
    <label>Email</label><input type="email" id="su-email" autocomplete="email" value="${prof.email||""}">
    <label>WhatsApp number (with country code)</label><input type="tel" id="su-wa" autocomplete="tel" value="${prof.whatsapp||""}">
    <label class="terms"><input type="checkbox" id="su-terms" ${prof.termsAgreed?"checked":""}><span><a href="#" id="su-terms-link">I agree to all the site terms and conditions</a></span></label>
-   <div class="row"><button class="primary" id="su-next" ${prof.termsAgreed?"":"disabled"}>Continue to verification</button></div>`);
+   <div class="row"><button class="primary" id="su-next" ${prof.termsAgreed?"":"disabled"}>Continue to verification</button></div>`,{locked:true});
   const agree=$("#su-terms"), next=$("#su-next");
   const capture=()=>({name:$("#su-name").value.trim(),email:$("#su-email").value.trim(),whatsapp:$("#su-wa").value.trim(),termsAgreed:agree.checked});
   agree.addEventListener("change",()=>{next.disabled=!agree.checked;});
@@ -284,7 +287,7 @@ function signup(after,keep,note){
       open(`<h3>Details saved — verification is manual</h3>
        <p>Thank you, ${p.name}. Your details are saved, but your account is <b>not verified yet</b>: automatic code verification is not available right now, so we verify accounts manually. Please send us the ready-made message below${p.whatsapp?" on WhatsApp":""}${p.whatsapp&&p.email?" or":""}${p.email?" by email":""} and we will confirm your account there. You can continue ordering meanwhile — your order will show as <b>verification pending</b> until we confirm you.</p>
        <div class="row">${p.whatsapp?`<button class="primary" id="req-wa">Verify on WhatsApp</button>`:""}${p.email?`<button class="blue" id="req-mail">Verify by email</button>`:""}</div>
-       <div class="row"><button class="ghost" id="su-continue">Continue</button></div>`);
+       <div class="row"><button class="ghost" id="su-continue">Continue</button></div>`,{locked:true});
       const rw=$("#req-wa");if(rw)rw.onclick=()=>window.open(WA+"?text="+encodeURIComponent(req),"_blank");
       const rm=$("#req-mail");if(rm)rm.onclick=()=>location.href=`mailto:${MAIL}?subject=${encodeURIComponent("Manual account verification")}&body=${encodeURIComponent(req)}`;
       $("#su-continue").onclick=()=>{close();if(after)after();else account();};
@@ -294,7 +297,7 @@ function signup(after,keep,note){
      <p>${Object.values(via).includes("brothers")?"Your request reached Artman — we are sending your 6-digit code":"We sent a 6-digit code"}${sent.includes("whatsapp")?" to your WhatsApp from Artman":""}${sent.includes("email")?" to your email from "+MAIL:""}. Keep this window open, then enter the code below to activate your account.</p>
      ${p.email?`<label>Email code</label><input type="text" id="su-code-email" inputmode="numeric" maxlength="6" placeholder="••••••">`:""}
      ${p.whatsapp?`<label>WhatsApp code</label><input type="text" id="su-code-wa" inputmode="numeric" maxlength="6" placeholder="••••••">`:""}
-     <div class="row"><button class="primary" id="su-verify">Verify & continue</button></div>`);
+     <div class="row"><button class="primary" id="su-verify">Verify & continue</button></div>`,{locked:true});
     $("#su-verify").onclick=async()=>{
       const emailCode=($("#su-code-email")?.value||"").trim(),whatsappCode=($("#su-code-wa")?.value||"").trim();
       if(!/^\d{6}$/.test(emailCode)&&!/^\d{6}$/.test(whatsappCode)){alert("Please enter the 6-digit code.");return;}
