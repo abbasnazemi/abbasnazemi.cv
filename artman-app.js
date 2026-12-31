@@ -10,6 +10,36 @@ const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e)
 const icons={Home:'<path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10"/>',cutters:'<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 7.5 20 19M8.5 16.5 20 5"/>',etching:'<path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="m18 13-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="m2 2 7.586 7.586"/><circle cx="11" cy="11" r="2"/>',qa:'<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',contact:'<path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5z"/>',sample:'<path d="M20 12v9H4v-9"/><path d="M2 7h20v5H2z"/><path d="M12 21V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>',cart:'<circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 3h2l2.4 12.4a1 1 0 0 0 1 .6h8.9a1 1 0 0 0 1-.8L20 7H6"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>'};
 const svg=p=>`<svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 
+/* Cache-proof critical geometry (Abbas screenshots, 31 Dec 2026): the float
+   bar and card-footer price alignment live in JS-injected CSS with
+   !important, so a stale cached artman-app.css on the phone (old nowrap
+   stats pushed the Cart button off-screen) can never break them again. */
+(function(){
+  const st=document.createElement("style");st.id="artman-critical";
+  st.textContent=[
+   ".float-bar{position:fixed!important;left:12px!important;right:12px!important;width:auto!important;max-width:600px!important;margin:0 auto!important;transform:none!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;gap:8px!important;padding:10px!important;bottom:12px!important}",
+   ".float-stats{flex:1 1 auto!important;min-width:0!important;white-space:normal!important;font-size:13px!important;line-height:1.3!important;text-align:left!important}",
+   ".float-stats b{display:block;font-weight:800;white-space:normal}",
+   ".float-stats small{display:block;font-size:11.5px;font-weight:600;opacity:.75;white-space:normal}",
+   ".float-add{flex:0 0 auto!important;padding:11px 14px!important;font-size:14px!important;white-space:nowrap!important;min-height:48px!important}",
+   ".float-cart{flex:0 0 auto!important;padding:10px 12px!important;font-size:14px!important;gap:6px!important;min-height:48px!important;white-space:nowrap!important}",
+   ".float-cart[hidden]{display:none!important}",
+   ".float-bar.cart-ready:not(.has-pending) .float-add{display:none!important}",
+   "@media(max-width:380px){.float-stats{font-size:12px!important}.float-add{padding:10px 11px!important;font-size:13px!important}.float-cart{padding:9px 10px!important;font-size:13px!important}}",
+   "@media(max-width:430px){.float-cart-label{display:none!important}}",
+   ".design>span{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:3px!important;padding:8px 10px 10px!important;min-height:0!important;height:auto!important;box-sizing:border-box!important;white-space:normal!important}",
+   ".card-row{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:center!important;gap:8px!important;min-height:24px!important;height:auto!important;padding:0!important;margin:0!important}",
+   ".card-row-price{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:14px!important;min-height:20px!important}",
+   ".card-row-price s{justify-self:end!important;text-align:right!important}",
+   ".card-price{justify-self:start!important;text-align:left!important;color:#38b6ff!important}",
+   ".card-row-price s,.card-price{white-space:nowrap!important;line-height:1.2!important;font-size:13px!important;display:inline-flex!important;align-items:baseline!important;padding:0!important;margin:0!important;min-height:0!important;height:auto!important}",
+   ".card-code{padding:0!important}.card-row .off-badge{padding:2px 9px!important;flex:0 0 auto!important}.card-code,.card-row .off-badge{margin:0!important;min-height:0!important;height:auto!important;line-height:1.2!important}",
+   "@media(min-width:900px){.card-row-price s,.card-price{font-size:12.5px!important}}",
+   ".price small{vertical-align:baseline!important}"
+  ].join("\n");
+  document.head.appendChild(st);
+})();
+
 /* Payment networks: NO wallet address is ever shown on the site or kept in
    this code. The customer picks a network; the exact wallet address for that
    network is sent privately only after the order is confirmed. Brothers
@@ -107,6 +137,26 @@ $$("s").forEach(s=>{
   const pct=Math.round((1-now/old)*100);if(pct<1)return;
   const b=document.createElement("span");b.className="off-badge";b.textContent="−"+pct+"%";
   s.parentNode.insertBefore(b,s);s.parentNode.insertBefore(document.createElement("br"),s);
+});
+/* Card footer fixed rows (Abbas, 31 Dec 2026): row 1 checkbox+code+badge,
+   row 2 crossed price + price on one line in fixed grid columns, so USDT
+   sits at the same height/place on every card, mobile and desktop. */
+$$(".design>span").forEach(foot=>{
+  const input=foot.querySelector("input[type=checkbox]");
+  const badge=foot.querySelector(".off-badge");
+  const s=foot.querySelector("s");
+  const price=[...foot.querySelectorAll(":scope>span")].filter(x=>x!==badge).pop();
+  if(!input||!s||!price)return;
+  const code=(input.value||"").trim();
+  const top=document.createElement("span");top.className="card-row card-row-top";
+  top.appendChild(input);
+  const codeEl=document.createElement("span");codeEl.className="card-code";codeEl.textContent=code;
+  top.appendChild(codeEl);
+  if(badge)top.appendChild(badge);
+  const prow=document.createElement("span");prow.className="card-row card-row-price";
+  price.className="card-price";price.removeAttribute("style");
+  prow.appendChild(s);prow.appendChild(price);
+  foot.innerHTML="";foot.appendChild(top);foot.appendChild(prow);
 });
 
 /* glass modal shell */
@@ -430,7 +480,7 @@ function bindManualDownloads(prof){
   const bar=document.createElement("div");bar.className="float-bar";bar.id="float-bar";
   bar.innerHTML='<span class="float-stats" id="float-stats">0 selected · 0 USDT</span>'+
     '<button type="button" class="float-add" id="float-add" disabled>Add to cart</button>'+
-    '<a class="float-cart" id="float-cart" href="cart.html" hidden>'+svg(icons.cart)+'<span>Cart</span><span class="count filled" id="float-cart-count">0</span></a>';
+    '<a class="float-cart" id="float-cart" href="cart.html" hidden>'+svg(icons.cart)+'<span class="float-cart-label">Cart</span><span class="count filled" id="float-cart-count">0</span></a>';
   document.body.appendChild(bar);
   const stats=$("#float-stats"), addBtn=$("#float-add"), floatCart=$("#float-cart");
   const selected=()=>items.filter(x=>x.box.checked);
@@ -463,11 +513,12 @@ function bindManualDownloads(prof){
          becomes the 19 USDT mini-bundle. */
       const mini=isMini(sel)&&!getCart().some(i=>/^PKG-MINI10-/.test(i.id));
       const total=mini?19:pending.reduce((a,x)=>a+x.item.price,0);
-      stats.textContent=pending.length+" selected · "+fmt(total)+" USDT"+(mini?" · Mini-bundle":"")+(inSel.length?" · "+inSel.length+" in cart":"");
+      stats.innerHTML="<b>"+pending.length+" selected · "+fmt(total)+" USDT</b>"+
+        ((mini||inSel.length)?"<small>"+(mini?"Mini-bundle":"")+(mini&&inSel.length?" · ":"")+(inSel.length?inSel.length+" in cart":"")+"</small>":"");
     }else if(inSel.length){
       const cart=getCart(),total=cart.reduce((a,i)=>a+i.price,0);
-      stats.textContent=inSel.length+" in cart · "+fmt(total)+" USDT";
-    }else stats.textContent="0 selected · 0 USDT";
+      stats.innerHTML="<b>"+inSel.length+" in cart · "+fmt(total)+" USDT</b>";
+    }else stats.innerHTML="<b>0 selected · 0 USDT</b>";
     addBtn.disabled=!pending.length;
     bar.classList.toggle("has-selection",sel.length>0);
     bar.classList.toggle("has-pending",pending.length>0);
