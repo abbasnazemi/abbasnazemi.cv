@@ -1,0 +1,67 @@
+# Artman Studio
+
+> Original clay cutter STL designs, hand etching designs and custom photo-to-file design by Abbas Nazemi. Digital files only; nothing is shipped.
+
+- Site: https://abbasnazemi.cv/
+- Contact: hello@abbasnazemi.cv, WhatsApp and Telegram order bot linked from every page
+- Instagram: https://www.instagram.com/artman.studio.design
+
+## Products and prices (USDT, 1 USDT = 1 USD)
+- Individual clay cutter designs: 4.99, 6 or 7 USDT each
+- Mini-bundle, any 10 designs: 19 USDT
+- All 34 Designs package (personal licence): 49 USDT
+- Complete 85 Files package (personal licence): 99 USDT
+- Complete 85 Files Pro package: 149 USDT — the ONLY package with the official licence to print cutters and sell the printed cutters in your own shop
+- Custom design from your sketch/photo: from 30 USDT
+
+## Key facts
+- Free samples: 3 designs free for everyone, 3 more after sign-up (6 total)
+- Print guide: PLA+, 40% infill, 0.2 mm layer height
+- Cutters suit polymer clay and Italian air-dry clay
+- Etching is hand etching, made by hand — no laser, no machine engraving
+- Payment: USDT on TRC20, BEP20 or Polygon; no wallet address is public — exact wallet details are sent privately only after the order is confirmed
+- Delivery: files in the customer profile after payment verification, 5 download clicks per file, no time limit
+- No refund once a download link has been delivered; faulty files are fixed or replaced
+- Digital files must never be shared or resold
+
+## Pages
+- https://abbasnazemi.cv/cutters.html — packages and free samples
+- https://abbasnazemi.cv/singles.html — all 34 individual designs
+- https://abbasnazemi.cv/package-starter.html — All 34 Designs, 49 USDT
+- https://abbasnazemi.cv/package-signature.html — Complete 85 Files, 99 USDT
+- https://abbasnazemi.cv/package-full.html — Complete 85 Files Pro, 149 USDT
+- https://abbasnazemi.cv/etching.html — hand etching designs
+- https://abbasnazemi.cv/photo-file.html — custom photo to clay cutter STL file
+- https://abbasnazemi.cv/qa.html — questions and answers
+- https://abbasnazemi.cv/terms.html — terms, privacy and licence
+
+## Licence in detail
+Buying a file gives a personal, non-transferable licence to print the cutter for your own use and to sell the jewellery and clay pieces you make with it. Only the Complete 85 Files Pro package (149 USDT) includes the official licence to print cutters and sell the printed cutters in your own shop; there is no separate add-on. Files (STL or any format), download links and accounts must not be given, sent, uploaded, published, resold or shared with anyone.
+
+## Ordering
+Tick designs on the singles/packages pages, add them to the cart with the floating Add to cart button, accept the site terms in the cart, then continue to payment and choose a USDT network (TRC20, BEP20 or Polygon). Confirm the order on WhatsApp or email to receive the exact wallet address privately, pay the exact amount on the chosen network only, then send the transaction hash (TXID) and payment screenshot for verification. Downloads then appear in the profile.
+
+## Account verification
+Sign-up collects name, email and/or WhatsApp. Automatic code verification may be unavailable; in that case verification is manual on WhatsApp/email and the account stays marked verification pending until Artman confirms it. The site never marks an account verified without a confirmed code or manual confirmation.
+
+## FAQ
+### How much do the cutter designs cost?
+Individual designs are 4.99, 6 or 7 USDT depending on the design. Any 10 designs together are 19 USDT, all 34 designs are 49 USDT, the complete 85 files are 99 USDT, and the complete 85 files Pro package is 149 USDT. Prices are in USDT (1 USDT = 1 USD).
+
+### Can I print cutters and sell the printed cutters in my shop?
+Only with the Complete 85 Files Pro package (149 USDT) — it is the only package with the official licence to print cutters and sell the printed cutters in your own shop. Every licence lets you sell the jewellery and clay pieces you make with the cutters. The digital files themselves must never be shared or resold.
+
+### Are there free samples?
+Yes. 3 designs are free for everyone on the Clay Cutters page, and 3 more designs are yours as a special offer after sign-up — 6 sample designs in total, so you can test your printer before buying.
+
+### What print settings should I use?
+Print in PLA+ with 40% infill and a 0.2 mm layer height. The cutters are made for polymer clay and Italian air-dry clay.
+
+### Is the etching done by laser?
+No. The etching designs are hand etching — made by hand, with no laser and no machine engraving.
+
+### How do I pay?
+Add designs to your cart and continue to payment. For your security no wallet address is shown on this site: after you confirm your order, we send the exact USDT wallet address for your chosen network (TRC20, BEP20 or Polygon) to you privately on WhatsApp or email. After paying, send your transaction hash (TXID) and payment screenshot so we can verify the exact amount.
+
+### When do I get my files, and can I get a refund?
+Your files appear in your profile after your payment is verified — profile-only downloads, 5 download clicks per file, no time limit. Because the products are digital files and a free test sample is available first, there is no refund once a download link has been delivered. If a file is faulty, contact us and we will fix or replace it.

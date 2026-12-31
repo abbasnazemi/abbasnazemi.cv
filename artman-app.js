@@ -50,6 +50,22 @@ if(menu){
   menu.appendChild(acct);menu.appendChild(divider());
   rest.forEach(a=>menu.appendChild(a));
   menu.appendChild(divider());menu.appendChild(sample);menu.appendChild(cartLink);
+  /* Same-page hash links (Artman, 31 Dec 2026): links created here
+     (Free samples, Cart, Sign up) never got the inline close handler,
+     so the open menu stayed over the page. Close on every menu click;
+     a link to a section of the current page smooth-scrolls to it. */
+  menu.querySelectorAll("a").forEach(a=>a.addEventListener("click",e=>{
+    const btn=document.querySelector(".menu-btn");
+    menu.classList.remove("open");
+    if(btn){btn.classList.remove("open");btn.setAttribute("aria-expanded","false");}
+    if(a.dataset.action)return;
+    const url=new URL(a.getAttribute("href"),location.href);
+    if(url.hash&&url.pathname===location.pathname){
+      const t=document.querySelector(url.hash);
+      if(t){e.preventDefault();history.pushState(null,"",url.hash);
+        t.scrollIntoView({behavior:"smooth",block:"start"});}
+    }
+  }));
 }
 
 /* samples: exactly 3 free + 3 after sign-up, ONLY on Clay Cutters page,
@@ -78,7 +94,7 @@ if(/cutters\.html$/.test(location.pathname)){
 (function(){
   const label="★ OFFICIAL LICENCE — print & sell printed cutters in your shop (Pro 149 USDT only)";
   const add=(host)=>{if(!host||host.querySelector(".pro-licence-badge"))return;const b=document.createElement("div");b.className="pro-licence-badge";b.textContent=label;host.appendChild(b);};
-  if(/package-full\.html$/.test(location.pathname))add($(".price")?.parentElement||$("main"));
+  if(/package-full\.html$/.test(location.pathname)){const sub=$("main .sub");const b=document.createElement("div");b.className="pro-licence-badge";b.textContent=label;if(sub)sub.after(b);else add($("main"));}
   if(!/package-full\.html$/.test(location.pathname))$$(".card").forEach(el=>{if(/Complete 85 Files — Pro|Pro Commercial/.test(el.textContent)&&/149/.test(el.textContent))add(el);});
 })();
 
@@ -152,7 +168,7 @@ function selection(){
 function orderText(sel,prof){
   const total=sel.reduce((a,i)=>a+i.price,0);
   return `Hello Artman Studio,\nI would like to order:\n`+sel.map(i=>`• ${i.name} — ${i.price} USDT`).join("\n")+
-   `\nTotal: ${fmt(total)} USDT (${sel.length} item${sel.length>1?"s":""})\nName: ${prof?.name||""}\nEmail: ${prof?.email||""}\nWhatsApp: ${prof?.whatsapp||""}\nI confirm this list and accept the site terms.`;
+   `\nTotal: ${fmt(total)} USDT (${sel.length} item${sel.length!==1?"s":""})\nName: ${prof?.name||""}\nEmail: ${prof?.email||""}\nWhatsApp: ${prof?.whatsapp||""}\nI confirm this list and accept the site terms.`;
 }
 function saveOrder(sel,channel){
   const orders=store.get("artman-orders",[]);
@@ -163,7 +179,7 @@ function summary(sel){
   const prof=store.get("artman-profile",null), total=sel.reduce((a,i)=>a+i.price,0);
   open(`<h3>Order summary</h3><p>Please check your list before sending.</p>
    ${sel.map(i=>`<div class="summary-line"><span>${i.name}</span><b>${i.price} USDT</b></div>`).join("")}
-   <div class="summary-line"><span>${sel.length} cutter design${sel.length>1?"s":""} · STL licence</span><b>Total ${fmt(total)} USDT</b></div>
+   <div class="summary-line"><span>${sel.length} cutter design${sel.length!==1?"s":""} · STL licence</span><b>Total ${fmt(total)} USDT</b></div>
    <label class="terms"><input type="checkbox" id="terms-ok"><span>I confirm this list and accept the <a href="#" id="terms-link">site terms and licence</a>.</span></label>
    <div class="row"><button class="primary" id="send-wa" ${prof?.whatsapp?"":"disabled"}>Send via WhatsApp</button>
    <button class="blue" id="send-mail" ${prof?.email?"":"disabled"}>Send via email</button></div>
@@ -183,7 +199,7 @@ function signup(after,keep,note){
    <label>Email</label><input type="email" id="su-email" autocomplete="email" value="${prof.email||""}">
    <label>WhatsApp number (with country code)</label><input type="tel" id="su-wa" autocomplete="tel" value="${prof.whatsapp||""}">
    <label class="terms"><input type="checkbox" id="su-terms" ${prof.termsAgreed?"checked":""}><span><a href="#" id="su-terms-link">I agree to all the site terms and conditions</a></span></label>
-   <div class="row"><button class="primary" id="su-next" ${prof.termsAgreed?"":"disabled"}>Send verification code</button></div>`);
+   <div class="row"><button class="primary" id="su-next" ${prof.termsAgreed?"":"disabled"}>Continue to verification</button></div>`);
   const agree=$("#su-terms"), next=$("#su-next");
   const capture=()=>({name:$("#su-name").value.trim(),email:$("#su-email").value.trim(),whatsapp:$("#su-wa").value.trim(),termsAgreed:agree.checked});
   agree.addEventListener("change",()=>{next.disabled=!agree.checked;});
@@ -193,36 +209,53 @@ function signup(after,keep,note){
     if(!p.termsAgreed){alert("Please tick that you agree to all the site terms and conditions.");return;}
     if(!p.name||(!p.email&&!p.whatsapp)){alert("Please add your name and an email or WhatsApp number.");return;}
     p.termsVersion=TERMS_VERSION;p.termsAcceptedAt=new Date().toISOString();
+    /* Preserve an already-verified profile when the same contact re-signs up. */
+    const prev=store.get("artman-profile",null);
+    if(prev&&prev.verified&&((p.email&&prev.email===p.email)||(p.whatsapp&&prev.whatsapp===p.whatsapp))){
+      p.verified=true;p.verifiedChannels=prev.verifiedChannels;p.verification="verified";
+    }
     store.set("artman-profile",p);
     const API="https://api.abbasnazemi.cv";
     let sent=[],unavailable=[],via={};
     try{
       const r=await fetch(API+"/send-code",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(p)});
-      const d=await r.json();sent=d.sent||[];unavailable=d.unavailable||[];via=d.via||{};
+      const d=await r.json().catch(()=>({}));
       if(r.status===429){alert(d.error||"Too many requests, please wait.");return;}
+      if(r.ok){sent=d.sent||[];unavailable=d.unavailable||[];via=d.via||{};}
+      else unavailable=[p.email?"email":null,p.whatsapp?"whatsapp":null].filter(Boolean);
     }catch(e){unavailable=[p.email?"email":null,p.whatsapp?"whatsapp":null].filter(Boolean);}
-    const req=`Hello Artman Studio, please send my verification code.\nName: ${p.name}\nEmail: ${p.email}\nWhatsApp: ${p.whatsapp}\nI agree to all the site terms and conditions (version ${TERMS_VERSION}).`;
+    const req=`Hello Artman Studio, please verify my account manually.\nName: ${p.name}\nEmail: ${p.email}\nWhatsApp: ${p.whatsapp}\nI agree to all the site terms and conditions (version ${TERMS_VERSION}).`;
+    if(!sent.length){
+      /* CRITICAL (31 Dec 2026): the verification API is not reachable, so
+         NO code can be checked here. Never mark the profile verified and
+         never accept a typed code. Details are saved as pending and
+         verification happens manually on WhatsApp/email. */
+      if(!p.verified){p.verified=false;p.verification="pending-manual";store.set("artman-profile",p);}
+      open(`<h3>Details saved — verification is manual</h3>
+       <p>Thank you, ${p.name}. Your details are saved, but your account is <b>not verified yet</b>: automatic code verification is not available right now, so we verify accounts manually. Please send us the ready-made message below${p.whatsapp?" on WhatsApp":""}${p.whatsapp&&p.email?" or":""}${p.email?" by email":""} and we will confirm your account there. You can continue ordering meanwhile — your order will show as <b>verification pending</b> until we confirm you.</p>
+       <div class="row">${p.whatsapp?`<button class="primary" id="req-wa">Verify on WhatsApp</button>`:""}${p.email?`<button class="blue" id="req-mail">Verify by email</button>`:""}</div>
+       <div class="row"><button class="ghost" id="su-continue">Continue</button></div>`);
+      const rw=$("#req-wa");if(rw)rw.onclick=()=>window.open(WA+"?text="+encodeURIComponent(req),"_blank");
+      const rm=$("#req-mail");if(rm)rm.onclick=()=>location.href=`mailto:${MAIL}?subject=${encodeURIComponent("Manual account verification")}&body=${encodeURIComponent(req)}`;
+      $("#su-continue").onclick=()=>{close();if(after)after();else account();};
+      return;
+    }
     open(`<h3>Verification code</h3>
-     ${sent.length?`<p>${Object.values(via).includes("brothers")?"Your request reached Artman — we are sending your 6-digit code":"We sent a 6-digit code"}${sent.includes("whatsapp")?" to your WhatsApp from Artman":""}${sent.includes("email")?" to your email from "+MAIL:""}. Keep this window open, then enter the code below to activate your account.</p>`:""}
-     ${unavailable.length?`<p>Tap below and press send — Artman replies with your code${unavailable.includes("whatsapp")?" on WhatsApp":""}${unavailable.includes("email")?" by email":""}.</p>
-     <div class="row">${unavailable.includes("whatsapp")?`<button class="primary" id="req-wa">Request code on WhatsApp</button>`:""}${unavailable.includes("email")?`<button class="blue" id="req-mail">Request code by email</button>`:""}</div>`:""}
+     <p>${Object.values(via).includes("brothers")?"Your request reached Artman — we are sending your 6-digit code":"We sent a 6-digit code"}${sent.includes("whatsapp")?" to your WhatsApp from Artman":""}${sent.includes("email")?" to your email from "+MAIL:""}. Keep this window open, then enter the code below to activate your account.</p>
      ${p.email?`<label>Email code</label><input type="text" id="su-code-email" inputmode="numeric" maxlength="6" placeholder="••••••">`:""}
      ${p.whatsapp?`<label>WhatsApp code</label><input type="text" id="su-code-wa" inputmode="numeric" maxlength="6" placeholder="••••••">`:""}
      <div class="row"><button class="primary" id="su-verify">Verify & continue</button></div>`);
-    const rw=$("#req-wa");if(rw)rw.onclick=()=>window.open(WA+"?text="+encodeURIComponent(req),"_blank");
-    const rm=$("#req-mail");if(rm)rm.onclick=()=>location.href=`mailto:${MAIL}?subject=${encodeURIComponent("Verification code request")}&body=${encodeURIComponent(req)}`;
     $("#su-verify").onclick=async()=>{
       const emailCode=($("#su-code-email")?.value||"").trim(),whatsappCode=($("#su-code-wa")?.value||"").trim();
       if(!/^\d{6}$/.test(emailCode)&&!/^\d{6}$/.test(whatsappCode)){alert("Please enter the 6-digit code.");return;}
-      if(sent.length){
-        try{
-          const r=await fetch(API+"/verify-code",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:p.email,whatsapp:p.whatsapp,emailCode,whatsappCode})});
-          const d=await r.json();
-          if(!d.ok){alert("That code is not correct or has expired. Please check and try again.");return;}
-          p.verifiedChannels=d.verified;if(d.sessionToken)store.set('artman-session',d.sessionToken);
-        }catch(e){alert("Could not reach the verification service. Please try again.");return;}
-      }
-      p.verified=true;store.set("artman-profile",p);close();
+      try{
+        const r=await fetch(API+"/verify-code",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:p.email,whatsapp:p.whatsapp,emailCode,whatsappCode})});
+        const d=await r.json().catch(()=>({}));
+        if(!r.ok||!d.ok){alert("That code is not correct or has expired. Please check and try again.");return;}
+        p.verifiedChannels=d.verified;if(d.sessionToken)store.set('artman-session',d.sessionToken);
+      }catch(e){alert("Could not reach the verification service. Your account is not verified yet — please try again, or ask us on WhatsApp/email.");return;}
+      /* verified is set ONLY here, after the API confirmed the code. */
+      p.verified=true;p.verification="verified";store.set("artman-profile",p);close();
       if(after)after();else account();
     };
   };
@@ -231,7 +264,7 @@ function account(){
   const prof=store.get("artman-profile",null);
   if(!prof)return signup();
   const orders=store.get("artman-orders",[]);
-  open(`<h3>My account</h3><p>${prof.name}${prof.verified?" · verified ✓":""}</p>
+  open(`<h3>My account</h3><p>${prof.name}${prof.verified?" · verified ✓":" · verification pending (manual)"}</p>
    <label>Email</label><input type="email" id="ac-email" value="${prof.email||""}">
    <label>WhatsApp number</label><input type="tel" id="ac-wa" value="${prof.whatsapp||""}">
    <div class="row"><button class="primary" id="ac-save">Save changes</button></div>
@@ -293,7 +326,7 @@ function sample(){
    <h4 class="sample-h">Free now — download &amp; print</h4>
    ${FREE_SAMPLES.map(f=>`<div class="summary-line sample-row"><span class="sample-name"><b>${f.code} · ${f.name}</b><small>${f.size}</small></span><a class="primary sample-dl" href="${f.href}" download>Download STL</a></div>`).join("")}
    <h4 class="sample-h">Special offer after sign-up</h4>
-   ${GIFT_SAMPLES.map(f=>`<div class="summary-line sample-row"><span class="sample-name"><b>${f.code} · ${f.name}</b><small>Special offer</small></span><span class="sample-state">${prof?.verified?"In your profile ✓":"After sign-up"}</span></div>`).join("")}
+   ${GIFT_SAMPLES.map(f=>`<div class="summary-line sample-row"><span class="sample-name"><b>${f.code} · ${f.name}</b><small>Special offer</small></span><span class="sample-state">${prof?.verified?"In your profile ✓":prof?"After manual verification":"After sign-up"}</span></div>`).join("")}
    <p style="margin-top:12px">Print guide: PLA+, 40% infill, 0.2 mm layer height.</p>
    ${prof?.verified?`<div class="row"><button class="primary" id="sm-account">Open my profile</button></div>`
     :`<div class="row"><button class="primary" id="sm-signup">Sign up &amp; get 3 more free</button></div>`}</div>`);
@@ -325,9 +358,10 @@ if(typeof MutationObserver!=="undefined")new MutationObserver(()=>$$("img").forE
 const getCart=()=>store.get("artman-cart",[]);
 const setCart=c=>{store.set("artman-cart",c);updateCartCount();};
 function updateCartCount(){const n=getCart().length,el=$("#cart-count");if(el){el.textContent=n;el.classList.toggle("filled",n>0);}const link=document.querySelector('[data-action="cart"]');if(link)link.classList.toggle("cart-filled",n>0);}
-function toast(msg){
+function toast(msg,link=true){
   let t=$(".cart-toast");if(!t){t=document.createElement("div");t.className="cart-toast";document.body.appendChild(t);}
-  t.innerHTML=msg+` <a href="cart.html">View cart</a>`;t.classList.add("show");
+  const showLink=link&&!/cart\.html$/.test(location.pathname);
+  t.innerHTML=msg+(showLink?` <a href="cart.html">View cart</a>`:"");t.classList.add("show");
   clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),4200);
 }
 function addToCart(item){
@@ -416,7 +450,8 @@ function bindManualDownloads(prof){
     if(tick)tick.setAttribute("aria-checked",String(x.box.checked));
   }
   function syncFloatCart(){
-    const n=getCart().length;
+    const cart=getCart();
+    const n=cart.reduce((a,i)=>a+(/^PKG-MINI10-/.test(i.id)?10:1),0);
     $("#float-cart-count").textContent=n;
     floatCart.hidden=!n;
     bar.classList.toggle("cart-ready",n>0);
@@ -473,7 +508,7 @@ function bindManualDownloads(prof){
     /* Ticks stay on: they now show what is in the cart. */
     sel.forEach(syncCard);
     refresh();
-    toast(added?added+" item"+(added>1?"s":"")+" added to your cart.":"Already in your cart.");
+    toast(added?(isMini(sel)&&getCart().some(i=>/^PKG-MINI10-/.test(i.id))?"Mini-bundle (10 designs) added to your cart.":added+" item"+(added!==1?"s":"")+" added to your cart."):"Already in your cart.");
   };
   /* No shopping float bar over the Free samples section (Abbas, 28 Dec):
      samples are direct download / sign-up gift, not cart items. The bar
@@ -544,13 +579,13 @@ function renderCartPage(){
     return;
   }
   host.innerHTML=`<h1 class="cart-title"><svg class="cart-title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 3h2l2.4 12.2a1.5 1.5 0 0 0 1.5 1.2h7.9a1.5 1.5 0 0 0 1.5-1.2L20 7H6"/></svg>Your cart</h1><p class="cart-intro">Check your order list, accept the site terms, then continue to payment.</p>
-   <div class="cart-list-head"><span>${cart.length} item${cart.length>1?"s":""}</span><button class="remove-all" id="cart-remove-all" type="button">Remove all</button></div>
+   <div class="cart-list-head"><span>${cart.length} item${cart.length!==1?"s":""}</span><button class="remove-all" id="cart-remove-all" type="button">Remove all</button></div>
    <div class="cart-list">
    ${(()=>{const rows=cart.map((i,ix)=>`<div class="summary-line cart-line"><span class="cart-item-name"><b>${i.name}</b></span><span class="cart-item-side"><b class="cart-item-price">${i.price} USDT</b> <button class="remove-item" data-ix="${ix}" aria-label="Remove ${i.name}">Remove</button></span></div>`);
    [...pendingRemovals.values()].sort((a,b)=>a.index-b.index).forEach(e=>rows.splice(Math.min(e.index,rows.length),0,`<div class="summary-line cart-line undo-line"><span class="cart-item-name undo-name">Removed — ${e.item.name}</span><span class="cart-item-side"><button class="undo-item" data-undo="${e.key}" type="button">Undo <span class="undo-count" data-undo-count="${e.key}">${Math.max(1,Math.ceil((e.deadline-Date.now())/1000))}</span></button></span><span class="undo-progress"><span data-undo-bar="${e.key}"></span></span></div>`));
    return rows.join("");})()}
    </div>
-   <div class="summary-line total-line"><span>${cart.length} item${cart.length>1?"s":""} · STL licence</span><b>Total ${fmt(total)} USDT</b></div>
+   <div class="summary-line total-line"><span>${cart.length} item${cart.length!==1?"s":""} · STL licence</span><b>Total ${fmt(total)} USDT</b></div>
    <label class="terms"><input type="checkbox" id="cart-terms"><span>I accept the <a href="#" id="cart-terms-link">site terms, privacy &amp; licence</a>.</span></label>
    <div class="row cart-row"><button class="primary cart-btn" id="cart-continue" disabled>Continue</button>
    <a class="ghost cart-btn" href="cutters.html">Keep shopping</a></div>`;
@@ -558,7 +593,7 @@ function renderCartPage(){
   $$(".undo-item").forEach(b=>b.onclick=()=>undoCartItem(b.dataset.undo));
   const ra=$("#cart-remove-all"); if(ra)ra.onclick=()=>{
     const n=getCart().length; if(!n)return;
-    open(`<h3>Are you sure?</h3><p>This will remove all ${n} item${n>1?"s":""} from your cart. This cannot be undone.</p>
+    open(`<h3>Are you sure?</h3><p>This will remove all ${n} item${n!==1?"s":""} from your cart. This cannot be undone.</p>
     <div class="row"><button class="ghost" id="remove-all-cancel" type="button">Cancel</button><button class="danger" id="remove-all-confirm" type="button">Remove all</button></div>`);
     $("#remove-all-cancel").onclick=close;
     $("#remove-all-confirm").onclick=()=>{
@@ -567,25 +602,28 @@ function renderCartPage(){
     };
   };
   const terms=$("#cart-terms"), cont=$("#cart-continue");
-  terms.addEventListener("change",()=>{cont.disabled=!terms.checked;});
-  $("#cart-terms-link").onclick=e=>{e.preventDefault();showTerms(()=>{});};
+  terms.addEventListener("change",()=>{cont.disabled=!(terms.checked&&getCart().length);});
+  $("#cart-terms-link").onclick=e=>{e.preventDefault();showTerms(close);};
   cont.onclick=()=>{
+    if(!getCart().length){alert("Your cart is empty — add a design before continuing to payment.");return;}
     const prof=store.get("artman-profile",null);
-    if(!prof||!prof.verified){signup(()=>renderPaymentPage(),null,"Sign up first so your downloads can live in your profile. Your details are only used for your order and files.");return;}
+    if(!prof){signup(()=>renderPaymentPage(),null,"Sign up first so your downloads can live in your profile. Your details are only used for your order and files.");return;}
     renderPaymentPage();
   };
 }
 function renderPaymentPage(){
   const host=$("#cart-page");if(!host)return;
+  if(!getCart().length){renderCartPage();return;}
   const cart=getCart(), total=cart.reduce((a,i)=>a+i.price,0), prof=store.get("artman-profile",{})||{};
   const oid=store.get("artman-current-order",null)||orderId();store.set("artman-current-order",oid);
   let payNet=store.get("artman-pay-network","TRC20");if(!PAY_NETWORKS[payNet])payNet="TRC20";
   const orderMsg=()=>`Hello Artman Studio, I confirmed my cart order ${oid}:\n`+cart.map(i=>`• ${i.name} — ${i.price} USDT`).join("\n")+
-    `\nTotal: ${fmt(total)} USDT\nPayment network: USDT ${PAY_NETWORKS[payNet].label}\nName: ${prof.name||""}\nEmail: ${prof.email||""}\nWhatsApp: ${prof.whatsapp||""}\nI accepted the site terms (version ${TERMS_VERSION}). Please send me the USDT wallet address for the ${payNet} network privately so I can pay.`;
+    `\nTotal: ${fmt(total)} USDT\nPayment network: USDT ${PAY_NETWORKS[payNet].label}\nName: ${prof.name||""}\nEmail: ${prof.email||""}\nWhatsApp: ${prof.whatsapp||""}\nAccount verification: ${prof.verified?"verified":"pending — please verify me manually"}\nI accepted the site terms (version ${TERMS_VERSION}). Please send me the USDT wallet address for the ${payNet} network privately so I can pay.`;
   host.innerHTML=`<h1>Payment</h1>
-   <p>Order <b>${oid}</b> · ${cart.length} item${cart.length>1?"s":""}</p>
+   <p>Order <b>${oid}</b> · ${cart.length} item${cart.length!==1?"s":""}</p>
    ${cart.map(i=>`<div class="summary-line"><span>${i.name}</span><b>${i.price} USDT</b></div>`).join("")}
    <div class="summary-line total-line"><span>Exact amount to pay</span><b>${fmt(total)} USDT</b></div>
+   ${prof.verified?"":`<div class="pay-warn"><b>Verification pending:</b> your account is not verified yet. We verify manually on WhatsApp/email — please send the order message below so we can confirm you and send the wallet details.</div>`}
    <div class="pay-note">After your payment is verified, your purchased files will be ready in your profile — open <b>Dashboard</b> and use the <b>Download</b> option for your purchased package.</div>
    <div class="pay-box">
     <h3>Choose your USDT payment network</h3>
@@ -612,10 +650,10 @@ function renderPaymentPage(){
    </div>
    <div class="row cart-row"><button class="ghost cart-btn" id="back-cart">Back to cart</button>
    <button class="ghost cart-btn" id="open-profile">My profile &amp; downloads</button></div>`;
-  $$('input[name="pay-network"]').forEach(r=>r.addEventListener("change",()=>{payNet=r.value;store.set("artman-pay-network",payNet);toast("Payment network: USDT "+payNet);}));
+  $$('input[name="pay-network"]').forEach(r=>r.addEventListener("change",()=>{payNet=r.value;store.set("artman-pay-network",payNet);toast("Payment network: USDT "+payNet,false);}));
   const pw=$("#pay-wa");if(pw)pw.onclick=()=>location.href=WA+"?text="+encodeURIComponent(orderMsg());
   const pm=$("#pay-mail");if(pm)pm.onclick=()=>location.href=`mailto:${MAIL}?subject=${encodeURIComponent("Order "+oid+" \u2014 wallet details ("+payNet+")")}&body=${encodeURIComponent(orderMsg())}`;
-  $("#back-cart").onclick=()=>renderCartPage();
+  $("#back-cart").onclick=()=>{if(/[?&]pay=1/.test(location.search))history.replaceState(null,"",location.pathname);renderCartPage();};
   $("#open-profile").onclick=()=>account();
   const proofText=()=>{
     const hash=$("#proof-hash").value.trim(), file=$("#proof-file").files[0];
