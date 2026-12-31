@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><link rel="dns-prefetch" href="//abbasnazemi.cv"><link rel="preconnect" href="https://abbasnazemi.cv">
+<link rel="preload" as="image" href="logo-green.webp" fetchpriority="high"><meta charset="UTF-8">
+<meta name="description" content="Design your own clay cutter with Artman Studio: send a reference photo or a quick sketch, choose your sizes in millimetres, and get a rotating 3D preview before payment.">
+<meta property="og:title" content="Custom Cutter Studio — Design Your Own Cutter | Artman Studio">
+<meta property="og:description" content="Send a reference photo or a quick sketch, choose your sizes, and get a rotating 3D preview before payment.">
+<meta property="og:image" content="https://abbasnazemi.cv/artman-logo.webp">
+<meta name="theme-color" content="#060d20">
+<link rel="manifest" href="/manifest-artman-v3.webmanifest?v=merged20270101">
+<link rel="apple-touch-icon" href="/artman-icon-v3.svg">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Artman Studio">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="/artman-icon-v3.svg">
+<title>Custom Cutter Studio — Design Your Own Cutter | Artman Studio</title>
+<link rel="canonical" href="https://abbasnazemi.cv/custom-studio.html">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://abbasnazemi.cv/custom-studio.html">
+<meta property="og:site_name" content="Artman Studio">
+<meta property="og:image:alt" content="Artman Studio logo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Custom Cutter Studio — Design Your Own Cutter | Artman Studio">
+<meta name="twitter:description" content="Send a reference photo or a quick sketch, choose your sizes, and get a rotating 3D preview before payment.">
+<meta name="twitter:image" content="https://abbasnazemi.cv/og-logo.jpg">
+<link rel="stylesheet" href="style.css?v=merged20270101">
+<link rel="stylesheet" href="artman-app.css?v=merged20270101">
+<style>
+/* Custom Cutter Studio (phase 1) — minimal dark matte glass, mobile-first */
+.studio-main{max-width:980px}
+.studio-intro{text-align:center;color:#c3cfe6;font-size:15.5px;line-height:1.8;max-width:640px;margin:6px auto 0}
+.studio-grid{display:grid;grid-template-columns:1fr;gap:18px;margin-top:26px;align-items:start}
+@media(min-width:900px){.studio-grid{grid-template-columns:1fr 1fr}.studio-main{max-width:1080px}}
+.studio-col{display:grid;gap:18px;min-width:0}
+.studio-card{background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.025));border:1px solid rgba(255,255,255,.10);border-radius:18px;padding:22px 20px;color:#c3cfe6;box-shadow:inset 0 1px 0 rgba(255,255,255,.10),inset 0 -1px 0 rgba(255,255,255,.03),0 14px 34px rgba(0,0,0,.28)}
+.studio-card h2{margin:0 0 6px;font-size:16px;letter-spacing:.12em;text-align:left}
+.studio-card .hint{font-size:13.5px;color:#93a7c9;line-height:1.7;margin:0 0 14px}
+.opt{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#8fd8ff;border:1px solid rgba(56,182,255,.4);border-radius:999px;padding:2px 9px;vertical-align:2px;margin-left:8px}
+.req{color:#7df0c2;border-color:rgba(46,230,168,.45)}
+.studio-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;min-width:44px;padding:10px 18px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#eef2fb;font:inherit;font-size:14.5px;cursor:pointer;text-decoration:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.12);transition:filter .18s ease,transform .18s ease}
+.studio-btn:hover{filter:brightness(1.12)}
+.studio-btn:active{transform:scale(.985)}
+.studio-btn.primary{background:linear-gradient(135deg,#2ee6a8,#38b6ff);color:#04231a;font-weight:700;border-color:transparent}
+.studio-btn[disabled]{background:#2b3a55;color:#dbe6ff;border-color:rgba(255,255,255,.10);cursor:not-allowed;filter:none;transform:none}
+.studio-btn.small{min-height:44px;padding:8px 14px;font-size:13.5px}
+.photo-thumb{max-width:100%;max-height:300px;border-radius:14px;border:1px solid rgba(255,255,255,.14);display:block;margin:0 auto 12px}
+.photo-meta{text-align:center;font-size:13px;color:#93a7c9;margin-bottom:12px}
+.sketch-wrap{border:1px solid rgba(255,255,255,.14);border-radius:14px;overflow:hidden;background:rgba(4,9,20,.55)}
+#sketch{display:block;width:100%;aspect-ratio:4/3;touch-action:none;cursor:crosshair;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px);background-size:22px 22px}
+.tool-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.tool-btn{flex:1 1 auto;min-width:44px;min-height:44px;padding:8px 10px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#eef2fb;font:inherit;font-size:13.5px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.tool-btn[aria-pressed="true"]{border-color:#2ee6a8;background:rgba(46,230,168,.14)}
+.swatch{width:14px;height:14px;border-radius:50%;flex:0 0 auto;border:1px solid rgba(255,255,255,.5)}
+textarea.studio-notes{width:100%;min-height:96px;resize:vertical;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(4,9,20,.5);color:#eef2fb;font:inherit;font-size:15px;line-height:1.6;padding:12px}
+.count-row{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.count-btn{width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;font-size:22px;cursor:pointer;line-height:1}
+.count-btn[disabled]{background:#2b3a55;color:#dbe6ff;cursor:not-allowed}
+.count-num{font-size:20px;font-weight:700;color:#fff;min-width:28px;text-align:center}
+.size-block{border:1px solid rgba(255,255,255,.10);border-radius:14px;padding:16px;margin-top:14px;background:rgba(255,255,255,.03)}
+.size-block h3{margin:0 0 12px;font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:#fff}
+.field-row{display:flex;flex-wrap:wrap;gap:12px}
+.field{flex:1 1 120px;min-width:0}
+.field label{display:block;font-size:13px;color:#93a7c9;margin-bottom:6px}
+.field input[type=number]{width:100%;min-height:48px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(4,9,20,.55);color:#fff;font:inherit;font-size:16px;padding:10px 12px}
+.mode-row{display:flex;gap:8px;margin-bottom:12px}
+.mode-btn{flex:1;min-height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#eef2fb;font:inherit;font-size:13.5px;cursor:pointer;padding:8px}
+.mode-btn[aria-pressed="true"]{border-color:#38b6ff;background:rgba(56,182,255,.14)}
+.preview-mm{font-size:14px;color:#7df0c2;margin-top:10px;min-height:20px}
+.check-row{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:14px;color:#dbe6ff;min-height:44px;cursor:pointer}
+.check-row input{width:22px;height:22px;accent-color:#2ee6a8;flex:0 0 auto}
+.summary-media{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.summary-media figure{margin:0;flex:1 1 130px;max-width:220px}
+.summary-media img{width:100%;border-radius:12px;border:1px solid rgba(255,255,255,.14);display:block;background:rgba(4,9,20,.55)}
+.summary-media figcaption{font-size:12.5px;color:#93a7c9;text-align:center;margin-top:6px}
+table.sizes{width:100%;border-collapse:collapse;font-size:14.5px;margin-bottom:14px}
+table.sizes th,table.sizes td{border-bottom:1px solid rgba(255,255,255,.10);padding:9px 6px;text-align:left;color:#dbe6ff}
+table.sizes th{color:#93a7c9;font-weight:600;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase}
+.phase-note{border:1px dashed rgba(56,182,255,.45);border-radius:14px;padding:14px 16px;font-size:14px;line-height:1.75;color:#c3cfe6;margin-bottom:16px}
+.phase-note b{color:#8fd8ff}
+.valid-hint{font-size:13.5px;color:#ffb3c2;min-height:20px;margin:10px 0 0}
+.result-panel{margin-top:18px;border-top:1px solid rgba(255,255,255,.12);padding-top:18px}
+.result-panel textarea{width:100%;min-height:190px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(4,9,20,.6);color:#dbe6ff;font:13px/1.6 ui-monospace,Menlo,Consolas,monospace;padding:12px;resize:vertical}
+.result-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.result-actions .studio-btn{flex:1 1 150px}
+@media(prefers-reduced-motion:reduce){.studio-btn{transition:none}}
+</style>
+</head>
+<body>
+<h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">Custom Cutter Studio — Design Your Own Clay Cutter</h1>
+<button class="menu-btn" onclick="const m=document.querySelector('.menu');const o=m.classList.toggle('open');this.classList.toggle('open',o);this.setAttribute('aria-expanded',o)" aria-label="Menu" aria-expanded="false" aria-controls="site-menu"><span></span><span></span><span></span></button><a class="home-icon" href="index.html" aria-label="Home" style="position:fixed;top:14px;left:72px;z-index:50;background:rgba(10,18,40,.92);border:1px solid #26355e;border-radius:50%;width:48px;height:48px;align-items:center;justify-content:center;padding:0;display:flex"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"><path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10"/></svg></a>
+<nav class="menu" id="site-menu"><a href="index.html"><span>Home</span></a><a href="cutters.html"><span>Clay Cutters &amp; Art Clay</span></a><a href="etching.html"><span>Etching</span></a><a href="qa.html"><span>Questions &amp; Answers</span></a><a href="index.html#how"><span>Contact &amp; orders</span></a></nav>
+
+<header class="site-header">
+  <div style="position:relative;width:112px;height:96px;margin:0 auto">
+<img decoding="async" class="logo-fallback" src="artman-logo.webp" style="position:absolute;inset:0;width:112px;opacity:0;animation:fallbackIn .4s ease 1.5s both" alt="Artman Studio logo" width="336" height="336">
+<img decoding="async" src="logo-blue.webp" style="position:absolute;inset:0;width:112px;animation:drawUp .47s cubic-bezier(.22,.61,.36,1) .37s both" alt="" width="336" height="336">
+<img decoding="async" src="logo-purple.webp" style="position:absolute;inset:0;width:112px;animation:drawDown .47s cubic-bezier(.22,.61,.36,1) .77s both" alt="" width="336" height="336">
+<img decoding="async" src="logo-green.webp" style="position:absolute;inset:0;width:112px;animation:cometIn .4s cubic-bezier(.22,.61,.36,1) both" alt="" width="336" height="336">
+</div>
+  <p class="brand-title">ARTMAN STUDIO</p>
+  <div class="line"></div>
+  <p class="slogan" style="width:320px;max-width:90%;margin-left:auto;margin-right:auto;text-align:center">Where ideas take shape</p>
+  <p style="text-align:center;margin:4px 0 0"><span style="display:inline-block;width:320px;max-width:90%;text-align:center;color:#ffffff;padding:4px 16px;font-size:13px;letter-spacing:.12em">MAKE A WISH · WE SHAPE IT</span></p>
+</header>
+<main class="studio-main">
+  <h2>Custom Cutter Studio</h2>
+  <p class="studio-intro">Your shape, made to order — from <b style="color:#2ee6a8">30 USDT</b>. Send a reference photo <em>or</em> a quick sketch, choose your sizes, and we shape it for you. A photo plus your sizes is enough; sketching and notes are optional.</p>
+
+  <div class="studio-grid">
+    <div class="studio-col">
+      <section class="studio-card" id="sec-photo" style="margin-top:0">
+        <h2>Reference Photo<span class="opt">Optional</span></h2>
+        <p class="hint">Upload any photo or image of the shape you want. It is compressed on your device (max 1280px) before you send it — nothing is uploaded automatically.</p>
+        <div id="photo-empty">
+          <label class="studio-btn" for="photo-input" style="cursor:pointer">Choose a photo</label>
+          <input id="photo-input" type="file" accept="image/*" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">
+        </div>
+        <div id="photo-filled" hidden>
+          <img id="photo-thumb" class="photo-thumb" alt="Your reference photo">
+          <p class="photo-meta" id="photo-meta"></p>
+          <p style="text-align:center;margin:0"><button type="button" class="studio-btn small" id="photo-remove">Remove photo</button></p>
+        </div>
+      </section>
+
+      <section class="studio-card" id="sec-sketch" style="margin-top:0">
+        <h2>Quick Sketch<span class="opt">Optional</span></h2>
+        <p class="hint">Draw with your finger or mouse. <b style="color:#2ee6a8">Cut Edge</b> is the outline that cuts through the clay; <b style="color:#ff7dab">Pattern / Emboss</b> is inner detail pressed into the surface.</p>
+        <div class="sketch-wrap"><canvas id="sketch" width="800" height="600" aria-label="Sketch canvas"></canvas></div>
+        <div class="tool-row" role="group" aria-label="Sketch tools">
+          <button type="button" class="tool-btn" id="tool-cut" aria-pressed="true"><span class="swatch" style="background:#2ee6a8"></span>Cut Edge</button>
+          <button type="button" class="tool-btn" id="tool-pattern" aria-pressed="false"><span class="swatch" style="background:#ff7dab"></span>Pattern</button>
+          <button type="button" class="tool-btn" id="tool-eraser" aria-pressed="false">Eraser</button>
+          <button type="button" class="tool-btn" id="tool-undo">Undo</button>
+          <button type="button" class="tool-btn" id="tool-clear">Clear</button>
+        </div>
+      </section>
+
+      <section class="studio-card" id="sec-notes" style="margin-top:0">
+        <h2>Design Notes<span class="opt">Optional</span></h2>
+        <p class="hint">Anything we should know — sharp or rounded corners, a handle, thickness, a name to emboss…</p>
+        <textarea class="studio-notes" id="notes" maxlength="600" placeholder="e.g. Rounded corners, please. The inner lines are emboss only."></textarea>
+      </section>
+    </div>
+
+    <div class="studio-col">
+      <section class="studio-card" id="sec-sizes" style="margin-top:0">
+        <h2>Sizes &amp; Dimensions<span class="opt req">Required</span></h2>
+        <p class="hint">How many sizes of this cutter do you need? Size 1 is your main size in exact millimetres; extra sizes can scale from it by percent or be set manually.</p>
+        <div class="count-row">
+          <button type="button" class="count-btn" id="count-minus" aria-label="One size less">−</button>
+          <span class="count-num" id="count-num" aria-live="polite">1</span>
+          <button type="button" class="count-btn" id="count-plus" aria-label="One size more">+</button>
+          <span style="font-size:14px;color:#93a7c9">size(s), up to 6</span>
+        </div>
+        <div id="size-list"></div>
+      </section>
+
+      <section class="studio-card" id="sec-confirm" style="margin-top:0">
+        <h2>Confirm &amp; Summary</h2>
+        <div class="summary-media" id="summary-media"></div>
+        <div id="summary-sizes"></div>
+        <div class="phase-note"><b>How it works:</b> send this request and we first make your design and show you a <b>rotating 3D preview before any payment</b>. You approve the preview, then pay, then receive your file. There is no instant STL download link — every custom cutter is made by hand for you.</div>
+        <button type="button" class="studio-btn primary" id="generate" style="width:100%" disabled>Generate request</button>
+        <p class="valid-hint" id="valid-hint" aria-live="polite"></p>
+        <div class="result-panel" id="result" hidden>
+          <p class="hint" style="margin-bottom:10px">Your request is ready. Send it on WhatsApp or by email — and attach your photo / sketch image in the chat so we can see your shape.</p>
+          <textarea id="result-text" readonly aria-label="Your custom cutter request"></textarea>
+          <div class="result-actions">
+            <a class="studio-btn primary" id="send-wa" href="#" target="_blank" rel="noopener">Send on WhatsApp</a>
+            <a class="studio-btn" id="send-mail" href="#">Send by Email</a>
+            <button type="button" class="studio-btn" id="copy-btn">Copy request</button>
+            <button type="button" class="studio-btn" id="download-sketch" hidden>Download sketch PNG</button>
+            <button type="button" class="studio-btn" id="edit-btn">Edit design</button>
+          </div>
+          <p class="valid-hint" id="copy-hint" style="color:#7df0c2" aria-live="polite"></p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="contact"><div style="text-align:center;color:#93a7c9;margin-bottom:10px">Order &amp; Contact</div><div style="display:flex;gap:22px;justify-content:center"><a href="https://wa.me/989393938385" aria-label="WhatsApp"><svg width="24" height="24" viewBox="0 0 24 24" fill="#2ee6a8" aria-hidden="true"><path d="M19.05 4.91A9.82 9.82 0 0 0 12.04 2c-5.46 0-9.91 4.45-9.91 9.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21c5.46 0 9.91-4.45 9.91-9.91c0-2.65-1.03-5.14-2.9-7.01m-7.01 15.24c-1.48 0-2.93-.4-4.2-1.15l-.3-.18l-3.12.82l.83-3.04l-.2-.31a8.26 8.26 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24c2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c.02 4.54-3.68 8.23-8.22 8.23m4.52-6.16c-.25-.12-1.47-.72-1.69-.81c-.23-.08-.39-.12-.56.12c-.17.25-.64.81-.78.97c-.14.17-.29.19-.54.06c-.25-.12-1.05-.39-1.99-1.23c-.74-.66-1.23-1.47-1.38-1.72c-.14-.25-.02-.38.11-.51c.11-.11.25-.29.37-.43s.17-.25.25-.41c.08-.17.04-.31-.02-.43s-.56-1.34-.76-1.84c-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31c-.22.25-.86.85-.86 2.07s.89 2.4 1.01 2.56c.12.17 1.75 2.67 4.2 3.74c.59.26 1.05.41 1.41.52c.59.19 1.13.16 1.56.1c.48-.07 1.47-.6 1.67-1.18c.21-.58.21-1.07.14-1.18s-.22-.16-.47-.28"/></svg></a><a href="https://t.me/artmanstudio_bot" aria-label="Telegram"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#38b6ff" stroke-width="1.6"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg></a><a href="mailto:hello@abbasnazemi.cv" aria-label="Email"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></a></div></div>
+</main>
+
+<div class="name" style="text-align:center;margin-top:34px;">Abbas Nazemi</div><footer>abbasnazemi.cv · © 2026 Artman Studio — Abbas Nazemi<br>Designs are licensed, not sold.</footer>
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var CUT="#2ee6a8",PATTERN="#ff7dab";
+var state={photo:null,strokes:[],tool:"cut",notes:"",count:1,keepRatio:true,
+  sizes:[{mode:"manual",length:"",width:"",scale:""}]};
+function num(v){var n=parseFloat(v);return isFinite(n)&&n>0?n:null}
+function r1(n){return Math.round(n*10)/10}
+function fmt(n){return n==null?"—":(Math.round(n*10)/10).toString()}
+
+/* ---------- draft (sessionStorage) ---------- */
+function saveDraft(){
+  try{sessionStorage.setItem("customStudioDraft",JSON.stringify(state))}catch(e){
+    try{var s=Object.assign({},state,{photo:null});sessionStorage.setItem("customStudioDraft",JSON.stringify(s))}catch(e2){}
+  }
+}
+function loadDraft(){
+  try{var raw=sessionStorage.getItem("customStudioDraft");if(!raw)return;
+    var d=JSON.parse(raw);if(d&&typeof d==="object"){state=Object.assign(state,d)}
+  }catch(e){}
+}
+
+/* ---------- photo: client compress max 1280px, canvas re-encode strips EXIF ---------- */
+function setPhotoUI(){
+  var has=!!state.photo;
+  $("photo-empty").hidden=has;$("photo-filled").hidden=!has;
+  if(has){$("photo-thumb").src=state.photo.dataUrl;
+    $("photo-meta").textContent=state.photo.name+" · "+state.photo.width+"×"+state.photo.height+"px (compressed on your device)";}
+}
+$("photo-input").addEventListener("change",function(ev){
+  var file=ev.target.files&&ev.target.files[0];ev.target.value="";
+  if(!file)return;
+  var url=URL.createObjectURL(file),img=new Image();
+  img.onload=function(){
+    URL.revokeObjectURL(url);
+    var scale=Math.min(1,1280/Math.max(img.naturalWidth,img.naturalHeight));
+    var w=Math.max(1,Math.round(img.naturalWidth*scale)),h=Math.max(1,Math.round(img.naturalHeight*scale));
+    var c=document.createElement("canvas");c.width=w;c.height=h;
+    c.getContext("2d").drawImage(img,0,0,w,h);
+    state.photo={name:file.name,width:w,height:h,dataUrl:c.toDataURL("image/jpeg",0.85)};
+    setPhotoUI();refresh();
+  };
+  img.onerror=function(){URL.revokeObjectURL(url)};
+  img.src=url;
+});
+$("photo-remove").addEventListener("click",function(){state.photo=null;setPhotoUI();refresh()});
+
+/* ---------- sketch canvas ---------- */
+var canvas=$("sketch"),ctx=canvas.getContext("2d");
+function redraw(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.lineCap="round";ctx.lineJoin="round";
+  state.strokes.forEach(function(st){
+    if(st.points.length<1)return;
+    ctx.globalCompositeOperation=st.tool==="eraser"?"destination-out":"source-over";
+    ctx.strokeStyle=st.tool==="pattern"?PATTERN:CUT;
+    ctx.lineWidth=st.tool==="eraser"?34:7;
+    ctx.beginPath();
+    ctx.moveTo(st.points[0][0],st.points[0][1]);
+    if(st.points.length===1)ctx.lineTo(st.points[0][0]+0.1,st.points[0][1]+0.1);
+    for(var i=1;i<st.points.length;i++)ctx.lineTo(st.points[i][0],st.points[i][1]);
+    ctx.stroke();
+  });
+  ctx.globalCompositeOperation="source-over";
+}
+function hasSketch(){return state.strokes.some(function(s){return s.tool!=="eraser"&&s.points.length>0})}
+var drawing=null;
+function pos(ev){var r=canvas.getBoundingClientRect();
+  return [Math.round((ev.clientX-r.left)*canvas.width/r.width),Math.round((ev.clientY-r.top)*canvas.height/r.height)]}
+canvas.addEventListener("pointerdown",function(ev){
+  ev.preventDefault();canvas.setPointerCapture(ev.pointerId);
+  drawing={tool:state.tool,points:[pos(ev)]};state.strokes.push(drawing);redraw();
+});
+canvas.addEventListener("pointermove",function(ev){
+  if(!drawing)return;ev.preventDefault();drawing.points.push(pos(ev));redraw();
+});
+function endStroke(){if(drawing){drawing=null;refresh()}}
+canvas.addEventListener("pointerup",endStroke);
+canvas.addEventListener("pointercancel",endStroke);
+function setTool(t){state.tool=t;
+  ["cut","pattern","eraser"].forEach(function(k){$("tool-"+k).setAttribute("aria-pressed",String(k===t))})}
+$("tool-cut").addEventListener("click",function(){setTool("cut")});
+$("tool-pattern").addEventListener("click",function(){setTool("pattern")});
+$("tool-eraser").addEventListener("click",function(){setTool("eraser")});
+$("tool-undo").addEventListener("click",function(){state.strokes.pop();redraw();refresh()});
+$("tool-clear").addEventListener("click",function(){state.strokes=[];redraw();refresh()});
+
+/* ---------- notes ---------- */
+$("notes").addEventListener("input",function(){state.notes=$("notes").value;saveDraft()});
+
+/* ---------- sizes ---------- */
+function ensureSizes(){while(state.sizes.length<state.count)state.sizes.push({mode:"scale",length:"",width:"",scale:"-30"});
+  state.sizes.length=state.count}
+function photoRatio(){return state.photo?state.photo.width/state.photo.height:null}
+/* effective mm for a size entry; size1 may derive one side from photo ratio when keep-ratio */
+function sizeMm(i){
+  var s=state.sizes[i];
+  if(i>0&&s.mode==="scale"){
+    var base=sizeMm(0),pct=parseFloat(s.scale);
+    if(!isFinite(pct)||pct<=-100)return{length:null,width:null};
+    var f=1+pct/100;
+    return{length:base.length==null?null:r1(base.length*f),width:base.width==null?null:r1(base.width*f)};
+  }
+  var L=num(s.length),W=num(s.width);
+  if(i===0&&state.keepRatio){var ratio=photoRatio();
+    if(ratio){if(L&&!W)W=r1(L/ratio);else if(W&&!L)L=r1(W*ratio)}}
+  return{length:L,width:W};
+}
+function renderSizes(){
+  ensureSizes();
+  $("count-num").textContent=state.count;
+  $("count-minus").disabled=state.count<=1;
+  $("count-plus").disabled=state.count>=6;
+  var html="";
+  state.sizes.forEach(function(s,i){
+    html+='<div class="size-block"><h3>Size '+(i+1)+(i===0?" — main size":"")+"</h3>";
+    if(i>0){
+      html+='<div class="mode-row" role="group" aria-label="Size '+(i+1)+' mode">'
+        +'<button type="button" class="mode-btn" data-mode="scale" data-i="'+i+'" aria-pressed="'+(s.mode==="scale")+'">% Scale of Size 1</button>'
+        +'<button type="button" class="mode-btn" data-mode="manual" data-i="'+i+'" aria-pressed="'+(s.mode==="manual")+'">Manual mm</button></div>';
+    }
+    if(i>0&&s.mode==="scale"){
+      html+='<div class="field-row"><div class="field"><label for="scale-'+i+'">Scale % (e.g. -30 = 30% smaller)</label>'
+        +'<input type="number" id="scale-'+i+'" data-scale="'+i+'" inputmode="decimal" step="1" min="-90" max="300" value="'+s.scale+'"></div></div>'
+        +'<p class="preview-mm" id="preview-'+i+'"></p>';
+    }else{
+      html+='<div class="field-row">'
+        +'<div class="field"><label for="len-'+i+'">Length (mm)'+(i===0?"":"")+'</label><input type="number" id="len-'+i+'" data-len="'+i+'" inputmode="decimal" step="0.5" min="1" placeholder="e.g. 60" value="'+s.length+'"></div>'
+        +'<div class="field"><label for="wid-'+i+'">Width (mm)</label><input type="number" id="wid-'+i+'" data-wid="'+i+'" inputmode="decimal" step="0.5" min="1" placeholder="e.g. 45" value="'+s.width+'"></div></div>';
+      if(i===0)html+='<label class="check-row"><input type="checkbox" id="keep-ratio" '+(state.keepRatio?"checked":"")+'> Keep ratio of my photo / sketch (fill the other side for me)</label>'
+        +'<p class="preview-mm" id="preview-0"></p>';
+    }
+    html+="</div>";
+  });
+  $("size-list").innerHTML=html;
+  /* wire events */
+  Array.prototype.forEach.call(document.querySelectorAll("[data-mode]"),function(b){
+    b.addEventListener("click",function(){state.sizes[+b.dataset.i].mode=b.dataset.mode;renderSizes();refresh()})});
+  Array.prototype.forEach.call(document.querySelectorAll("[data-scale]"),function(inp){
+    inp.addEventListener("input",function(){state.sizes[+inp.dataset.scale].scale=inp.value;refresh()})});
+  Array.prototype.forEach.call(document.querySelectorAll("[data-len]"),function(inp){
+    inp.addEventListener("input",function(){state.sizes[+inp.dataset.len].length=inp.value;refresh()})});
+  Array.prototype.forEach.call(document.querySelectorAll("[data-wid]"),function(inp){
+    inp.addEventListener("input",function(){state.sizes[+inp.dataset.wid].width=inp.value;refresh()})});
+  var kr=$("keep-ratio");
+  if(kr)kr.addEventListener("change",function(){state.keepRatio=kr.checked;refresh()});
+}
+$("count-minus").addEventListener("click",function(){if(state.count>1){state.count--;renderSizes();refresh()}});
+$("count-plus").addEventListener("click",function(){if(state.count<6){state.count++;renderSizes();refresh()}});
+
+/* ---------- summary + validation ---------- */
+function valid(){
+  var base=sizeMm(0);
+  if(!state.photo&&!hasSketch())return{ok:false,msg:"Add a reference photo or draw a quick sketch to continue."};
+  if(base.length==null&&base.width==null)return{ok:false,msg:"Enter Size 1 length and/or width in millimetres."};
+  for(var i=1;i<state.count;i++){var m=sizeMm(i);
+    if(m.length==null&&m.width==null)return{ok:false,msg:"Size "+(i+1)+" needs a scale % or manual millimetres."}}
+  return{ok:true,msg:""};
+}
+function refresh(){
+  /* live previews */
+  for(var i=0;i<state.count;i++){var p=$("preview-"+i);if(!p)continue;var m=sizeMm(i);
+    if(i===0){p.textContent=(m.length||m.width)?"Size 1: "+fmt(m.length)+" × "+fmt(m.width)+" mm":""}
+    else p.textContent=(m.length||m.width)?"→ "+fmt(m.length)+" × "+fmt(m.width)+" mm":"Enter Size 1 first to preview millimetres.";}
+  /* summary media */
+  var media="";
+  if(state.photo)media+='<figure><img src="'+state.photo.dataUrl+'" alt="Reference photo"><figcaption>Reference photo</figcaption></figure>';
+  if(hasSketch())media+='<figure><img src="'+canvas.toDataURL("image/png")+'" alt="Your sketch"><figcaption>Quick sketch</figcaption></figure>';
+  $("summary-media").innerHTML=media||'<p class="hint" style="margin:0">No photo or sketch yet — add one above.</p>';
+  /* summary sizes table */
+  var rows="";
+  for(var j=0;j<state.count;j++){var mm=sizeMm(j),s=state.sizes[j];
+    rows+="<tr><td>Size "+(j+1)+"</td><td>"+fmt(mm.length)+" mm</td><td>"+fmt(mm.width)+" mm</td><td>"
+      +(j===0?"Exact":(s.mode==="scale"?(s.scale||"0")+"% of Size 1":"Manual"))+"</td></tr>"}
+  $("summary-sizes").innerHTML='<table class="sizes"><thead><tr><th>Size</th><th>Length</th><th>Width</th><th>How</th></tr></thead><tbody>'+rows+"</tbody></table>";
+  var v=valid();
+  $("generate").disabled=!v.ok;
+  $("valid-hint").textContent=v.ok?"":v.msg;
+  saveDraft();
+}
+
+/* ---------- generate request ---------- */
+$("generate").addEventListener("click",function(){
+  if(!valid().ok)return;
+  var sizes=state.sizes.map(function(s,i){var m=sizeMm(i);
+    return{n:i+1,mode:i===0?"exact":s.mode,scalePercent:(i>0&&s.mode==="scale")?parseFloat(s.scale):null,
+      lengthMm:m.length,widthMm:m.width}});
+  var req={type:"custom-cutter-request",version:1,createdAt:new Date().toISOString(),
+    referencePhoto:state.photo?{attachedInChat:true,widthPx:state.photo.width,heightPx:state.photo.height}:null,
+    sketch:hasSketch()?{attachedInChat:true,strokes:state.strokes.filter(function(s){return s.tool!=="eraser"}).length,
+      cutEdgeStrokes:state.strokes.filter(function(s){return s.tool==="cut"}).length,
+      patternStrokes:state.strokes.filter(function(s){return s.tool==="pattern"}).length}:null,
+    notes:state.notes.trim()||null,keepRatio:state.keepRatio,sizes:sizes,
+    phase1:"Rotating 3D preview before payment; no instant STL download."};
+  var lines=["Hello Artman Studio, I would like a custom cutter design.",""];
+  lines.push("Reference photo: "+(state.photo?"yes — I will attach it in this chat":"no"));
+  lines.push("Quick sketch: "+(hasSketch()?"yes — I will attach the sketch image in this chat":"no"));
+  if(req.notes)lines.push("Design notes: "+req.notes);
+  lines.push("","Sizes:");
+  sizes.forEach(function(s){lines.push("- Size "+s.n+": "+fmt(s.lengthMm)+" x "+fmt(s.widthMm)+" mm"
+    +(s.scalePercent!=null?" ("+s.scalePercent+"% of Size 1)":""))});
+  lines.push("","I understand I will see a rotating 3D preview before payment.");
+  var summary=lines.join("\n");
+  $("result-text").value=summary+"\n\n--- structured request (JSON) ---\n"+JSON.stringify(req,null,2);
+  $("send-wa").href="https://wa.me/989393938385?text="+encodeURIComponent(summary);
+  $("send-mail").href="mailto:hello@abbasnazemi.cv?subject="+encodeURIComponent("Custom cutter request")
+    +"&body="+encodeURIComponent(summary);
+  $("download-sketch").hidden=!hasSketch();
+  $("result").hidden=false;
+  $("result").scrollIntoView({behavior:"smooth",block:"start"});
+});
+$("copy-btn").addEventListener("click",function(){
+  var t=$("result-text");t.select();
+  function done(){$("copy-hint").textContent="Copied — paste it into WhatsApp or email, and attach your photo / sketch image."}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t.value).then(done,function(){document.execCommand("copy");done()});
+  else{document.execCommand("copy");done()}
+});
+$("download-sketch").addEventListener("click",function(){
+  var a=document.createElement("a");a.href=canvas.toDataURL("image/png");a.download="artman-sketch.png";a.click();
+});
+$("edit-btn").addEventListener("click",function(){
+  $("result").hidden=true;
+  $("sec-photo").scrollIntoView({behavior:"smooth",block:"start"});
+});
+
+/* ---------- init (restore draft) ---------- */
+loadDraft();
+ensureSizes();
+$("notes").value=state.notes||"";
+setPhotoUI();redraw();renderSizes();refresh();
+})();
+</script>
+<script>
+/* studio page: no reveal-hiding — form headings/contact must always be visible */
+document.querySelectorAll('.menu a').forEach(a=>a.addEventListener('click',()=>{document.querySelector('.menu').classList.remove('open');document.querySelector('.menu-btn').classList.remove('open');document.querySelector('.menu-btn').setAttribute('aria-expanded','false')}));
+document.addEventListener('click',e=>{const m=document.querySelector('.menu'),b=document.querySelector('.menu-btn');if(m.classList.contains('open')&&!m.contains(e.target)&&!b.contains(e.target)){m.classList.remove('open');b.classList.remove('open');b.setAttribute('aria-expanded','false');}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.querySelector('.menu').classList.remove('open');document.querySelector('.menu-btn').classList.remove('open');document.querySelector('.menu-btn').setAttribute('aria-expanded','false');}});
+</script>
+<script src="artman-app.js?v=merged20270101" defer></script>
+<script type="speculationrules">{"prerender":[{"where":{"href_matches":["index.html","cutters.html","singles.html","cart.html","qa.html"]},"eagerness":"moderate"}]}</script></body>
+</html>
