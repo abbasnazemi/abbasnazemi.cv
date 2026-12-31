@@ -370,10 +370,6 @@ section[id]{scroll-margin-top:84px}
 /* B3 brand line is display text, not a second h1 (index/cart) */
 .brand-title{margin:14px 0 15px;font-size:clamp(17px,5vw,23px);font-weight:600;letter-spacing:.34em;text-indent:.34em;white-space:nowrap;color:#fff;text-align:center}
 /* B3 cart hero compact: same brand/logo, less height before the cart */
-.compact-hero{padding-top:8px!important}
-.compact-hero>div:first-child{transform:scale(.75);transform-origin:top center;margin-bottom:-24px!important}
-.compact-hero .brand-title{margin-top:2px}
-.compact-hero .tag{margin-top:6px}
 /* B5 FAQ */
 .faq{max-width:820px;margin:26px auto 8px;text-align:left}
 .faq h3{font-size:20px;margin-bottom:12px;color:#f4f7ff}
@@ -412,3 +408,14 @@ section[id]{scroll-margin-top:84px}
 .undo-line .cart-item-name b{color:#93a7c9;text-decoration:line-through;text-decoration-color:rgba(255,143,165,.7)}
 .undo-line .cart-item-price{color:#93a7c9}
 @media(max-width:560px){.remove-item,.undo-item{padding:0}}
+
+/* Unified site header = home geometry on every page (Abbas, 31 Dec 2026) */
+header.site-header,header{text-align:center;padding:20px 20px 8px!important;box-sizing:border-box}
+header .brand-title{margin:14px 0 15px}
+header .line{width:56px;height:2px;background:#8b3dff;border-radius:2px;margin:20px auto 0}
+header .slogan{margin-top:16px;font-size:19px;font-weight:600;letter-spacing:.06em;color:#fff}
+/* Floating bar never leaves the viewport (Abbas screenshot, 31 Dec 2026) */
+.float-bar{width:min(94vw,600px);max-width:calc(100vw - 16px);box-sizing:border-box;justify-content:space-between}
+.float-stats{min-width:0}
+@media(max-width:560px){.float-bar{gap:8px;padding:10px}.float-stats{font-size:12px;white-space:normal;line-height:1.35}.float-add{padding:11px 13px;font-size:13.5px}.float-cart{padding:10px 11px;font-size:13.5px;gap:5px}}
+header.site-header{font-family:'Segoe UI',Tahoma,Arial,sans-serif;line-height:1.18}
