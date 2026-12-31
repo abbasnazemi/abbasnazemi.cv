@@ -750,3 +750,51 @@ if(/[?&]pay=1/.test(location.search)&&getCart().length)renderPaymentPage();
   else init();
   addEventListener('resize',()=>document.querySelectorAll('textarea').forEach(grow));
 })();
+
+/* Thin manual scroll line + banners never hidden (Abbas, 31 Dec 2026).
+   The custom thumb is always visible when the page can scroll and can
+   be dragged by hand on mobile and desktop; it is fixed at the edge
+   so it never shifts the layout. Banner reveal is also undone here so
+   a stale cached CSS cannot keep the home third-banner edge invisible. */
+(function(){
+  document.querySelectorAll('.banner').forEach(b=>{
+    b.classList.remove('reveal');
+    b.style.opacity='1'; b.style.transform='none';
+  });
+  const thumb=document.createElement('div');
+  thumb.id='scroll-thumb'; thumb.setAttribute('aria-hidden','true');
+  document.body.appendChild(thumb);
+  let dragging=false, startY=0, startScroll=0;
+  const update=()=>{
+    const doc=document.documentElement;
+    const max=doc.scrollHeight-innerHeight;
+    if(max<=0||document.body.classList.contains('modal-lock')){
+      thumb.style.display='none'; return;
+    }
+    thumb.style.display='block';
+    const h=Math.max(44, innerHeight*innerHeight/doc.scrollHeight);
+    const y=(scrollY/max)*(innerHeight-h);
+    thumb.style.height=h+'px';
+    thumb.style.transform='translateY('+y+'px)';
+  };
+  thumb.addEventListener('pointerdown',e=>{
+    dragging=true; startY=e.clientY; startScroll=scrollY;
+    thumb.classList.add('dragging');
+    thumb.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+  thumb.addEventListener('pointermove',e=>{
+    if(!dragging)return;
+    const doc=document.documentElement;
+    const max=doc.scrollHeight-innerHeight;
+    const h=thumb.offsetHeight;
+    const ratio=max/Math.max(1,innerHeight-h);
+    scrollTo({top:startScroll+(e.clientY-startY)*ratio,behavior:'instant'});
+  });
+  const end=()=>{dragging=false;thumb.classList.remove('dragging');update();};
+  thumb.addEventListener('pointerup',end);
+  thumb.addEventListener('pointercancel',end);
+  addEventListener('scroll',update,{passive:true});
+  addEventListener('resize',update);
+  update(); setTimeout(update,400); setTimeout(update,1500);
+})();

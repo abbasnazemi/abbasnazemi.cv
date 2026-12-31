@@ -436,3 +436,47 @@ header .slogan{margin-top:16px;font-size:19px;font-weight:600;letter-spacing:.06
 @media(min-width:900px){.card-row-price s,.card-price{font-size:12.5px}}
 .price small{vertical-align:baseline}
 header.site-header{font-family:'Segoe UI',Tahoma,Arial,sans-serif;line-height:1.18}
+
+/* Home scroll cue + thin manual scrollbar (Abbas, 31 Dec 2026).
+   Bug: home banners got .reveal (opacity:0, translateY(18px)) and the
+   IntersectionObserver threshold was 12%; on refresh / home-button /
+   logo return the third banner's visible edge was under that threshold,
+   so it stayed invisible and the page looked finished after Etching.
+   First app open could trigger it during load, which is why only that
+   path looked right. Banners now never start hidden, and short screens
+   compact the home header slightly so the third banner's edge always
+   peeks into the first viewport. Critical copy is inline in index.html
+   too, so stale cached CSS cannot hide the edge again. */
+.banner-grid .banner,.banner.reveal{opacity:1!important;transform:none!important}
+@media(max-width:899px) and (max-height:820px){
+ .home-page header.site-header{padding-top:10px!important}
+ .home-page header.site-header>div:first-child{width:88px!important;height:76px!important}
+ .home-page header.site-header>div:first-child img{width:88px!important}
+ .home-page header .brand-title{margin:8px 0!important}
+ .home-page header .line{margin-top:12px!important}
+ .home-page header .slogan{margin-top:10px!important}
+ .home-page header .tag{margin-top:10px!important}
+ .home-page .banner-grid{margin-top:16px!important;gap:12px!important}
+ .home-page .banner{min-height:108px!important}
+ .home-page main{padding-top:4px!important}
+ .home-page .hero-cta{min-height:46px!important}
+}
+@media(min-width:900px) and (max-height:760px){
+ .home-page header.site-header{padding-top:10px!important}
+ .home-page header.site-header>div:first-child{width:88px!important;height:76px!important}
+ .home-page header.site-header>div:first-child img{width:88px!important}
+ .home-page header .brand-title{margin:8px 0!important}
+ .home-page header .line{margin-top:12px!important}
+ .home-page header .slogan{margin-top:10px!important}
+ .home-page header .tag{margin-top:10px!important}
+ .home-page .banner-grid{margin-top:16px!important}
+ .home-page .banner{min-height:148px!important}
+}
+/* Thin scroll line, always visible and draggable by hand (mobile +
+   desktop), without shifting the layout: native bar hidden, custom
+   6px thumb fixed at the right edge, below glass windows (z 90). */
+html{scrollbar-width:none}
+html::-webkit-scrollbar{display:none}
+#scroll-thumb{position:fixed;top:0;right:2px;width:6px;border-radius:99px;background:rgba(255,255,255,.38);z-index:85;cursor:grab;touch-action:none;opacity:1}
+#scroll-thumb:hover,#scroll-thumb.dragging{background:rgba(46,230,168,.75);cursor:grabbing}
+body.modal-lock #scroll-thumb{display:none}
