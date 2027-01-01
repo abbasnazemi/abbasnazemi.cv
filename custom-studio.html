@@ -7,7 +7,7 @@
 <meta property="og:description" content="Send a reference photo or a quick sketch, choose your sizes, and get a rotating 3D preview before payment.">
 <meta property="og:image" content="https://abbasnazemi.cv/artman-logo.webp">
 <meta name="theme-color" content="#060d20">
-<link rel="manifest" href="/manifest-artman-v3.webmanifest?v=clean20270101">
+<link rel="manifest" href="/manifest-artman-v3.webmanifest?v=readcode20270101">
 <link rel="apple-touch-icon" href="/artman-icon-v3.svg">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -25,8 +25,8 @@
 <meta name="twitter:title" content="Custom Cutter Studio — Design Your Own Cutter | Artman Studio">
 <meta name="twitter:description" content="Send a reference photo or a quick sketch, choose your sizes, and get a rotating 3D preview before payment.">
 <meta name="twitter:image" content="https://abbasnazemi.cv/og-logo.jpg">
-<link rel="stylesheet" href="style.css?v=clean20270101">
-<link rel="stylesheet" href="artman-app.css?v=clean20270101">
+<link rel="stylesheet" href="style.css?v=readcode20270101">
+<link rel="stylesheet" href="artman-app.css?v=readcode20270101">
 <style>
 /* Custom Cutter Studio (phase 1) — minimal dark matte glass, mobile-first */
 .studio-main{max-width:980px}
@@ -79,6 +79,11 @@ textarea.studio-notes{width:100%;min-height:96px;resize:vertical;border-radius:1
 .mode-btn[aria-pressed="true"]{border-color:#38b6ff;background:rgba(56,182,255,.14)}
 .preview-mm{font-size:14px;color:#7df0c2;margin-top:10px;min-height:20px}
 .check-row{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:14px;color:#dbe6ff;min-height:44px;cursor:pointer}
+.read-code-row{display:flex;align-items:flex-start;gap:12px;margin-top:16px;padding:14px;border:1px solid rgba(56,182,255,.45);border-radius:14px;background:rgba(56,182,255,.08);cursor:pointer;text-align:left}
+.read-code-row input{width:26px;height:26px;flex:0 0 auto;margin-top:1px;accent-color:#2ee6a8;cursor:pointer}
+.read-code-row b{display:block;font-size:15.5px;color:#fff;line-height:1.5}
+.read-code-row span{display:block;font-size:13px;color:#a9bedd;line-height:1.65;margin-top:3px}
+.read-code-status{font-size:13.5px;color:#7df0c2;min-height:20px;margin:10px 0 0;line-height:1.6}
 .check-row input{width:22px;height:22px;accent-color:#2ee6a8;flex:0 0 auto}
 .summary-media{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .summary-media figure{margin:0;flex:1 1 130px;max-width:220px}
@@ -188,6 +193,12 @@ table.sizes th{color:#93a7c9;font-weight:600;font-size:12.5px;letter-spacing:.08
           <p class="photo-meta" id="photo-meta"></p>
           <p style="text-align:center;margin:0"><button type="button" class="studio-btn small" id="photo-remove">Remove photo</button></p>
         </div>
+        <label class="read-code-row" for="read-from-photo">
+          <input type="checkbox" id="read-from-photo">
+          <span style="margin:0"><b>Read code &amp; size from this photo</b>
+          <span>استفاده از کد و اندازهٔ داخل عکس — if your photo already shows a code and size (for example CODE: CT041 · 3.5 x 4 cm), tick this and you do not need to type the sizes below. We will read them from your photo.</span></span>
+        </label>
+        <p class="read-code-status" id="read-code-status" aria-live="polite"></p>
       </section>
 
       <section class="studio-card" id="sec-notes" style="margin-top:0">
@@ -199,8 +210,8 @@ table.sizes th{color:#93a7c9;font-weight:600;font-size:12.5px;letter-spacing:.08
 
     <div class="studio-col">
       <section class="studio-card" id="sec-sizes" style="margin-top:0">
-        <h2>Sizes &amp; Dimensions<span class="opt req">Required</span></h2>
-        <p class="hint">How many sizes of this cutter do you need? Size 1 is your main size in exact millimetres; extra sizes can scale from it by percent or be set manually.</p>
+        <h2>Sizes &amp; Dimensions<span class="opt req" id="sizes-badge">Required</span></h2>
+        <p class="hint" id="sizes-hint">How many sizes of this cutter do you need? Size 1 is your main size in exact millimetres; extra sizes can scale from it by percent or be set manually.</p>
         <div class="count-row">
           <button type="button" class="count-btn" id="count-minus" aria-label="One size less">−</button>
           <span class="count-num" id="count-num" aria-live="polite">1</span>
@@ -243,7 +254,7 @@ table.sizes th{color:#93a7c9;font-weight:600;font-size:12.5px;letter-spacing:.08
 "use strict";
 var $=function(id){return document.getElementById(id)};
 var CUT="#2ee6a8",PATTERN="#ff7dab";
-var state={photo:null,strokes:[],sketchJson:null,layer:"cut",tool:"pen",notes:"",count:1,keepRatio:true,
+var state={photo:null,strokes:[],sketchJson:null,layer:"cut",tool:"pen",notes:"",count:1,keepRatio:true,readFromPhoto:false,detectedCode:null,detectedSizeText:null,
   sizes:[{mode:"manual",length:"",width:"",scale:""}]};
 function num(v){var n=parseFloat(v);return isFinite(n)&&n>0?n:null}
 function r1(n){return Math.round(n*10)/10}
@@ -260,6 +271,54 @@ function loadDraft(){
     var d=JSON.parse(raw);if(d&&typeof d==="object"){state=Object.assign(state,d)}
   }catch(e){}
 }
+
+/* ---------- read code & size from photo (phase 1: native TextDetector only, no heavy OCR library in initial load; phase 2 server vision later) ---------- */
+function parseCodeSizeText(text){
+  if(!text)return null;
+  var t=String(text).replace(/[,،]/g,".").replace(/[×✕]/g,"x");
+  var code=null,cm=t.match(/CODE\s*[:#-]?\s*([A-Za-z]{1,4}\s?\d{1,4}(?:\.\d+)?)/i);
+  if(cm)code=cm[1].replace(/\s+/g,"").toUpperCase();
+  var lengthMm=null,widthMm=null,dm=t.match(/(\d+(?:\.\d+)?)\s*x\s*(\d+(?:\.\d+)?)\s*(cm|mm)\b/i);
+  if(dm){var f=dm[3].toLowerCase()==="cm"?10:1;lengthMm=r1(parseFloat(dm[1])*f);widthMm=r1(parseFloat(dm[2])*f)}
+  if(!code&&lengthMm==null)return null;
+  return{code:code,lengthMm:lengthMm,widthMm:widthMm};
+}
+function applyDetected(parsed,sourceText){
+  if(!parsed)return false;
+  if(parsed.code)state.detectedCode=parsed.code;
+  if(parsed.lengthMm!=null&&parsed.widthMm!=null){
+    state.detectedSizeText=parsed.lengthMm+" × "+parsed.widthMm+" mm";
+    ensureSizes();
+    if(!num(state.sizes[0].length))state.sizes[0].length=String(parsed.lengthMm);
+    if(!num(state.sizes[0].width))state.sizes[0].width=String(parsed.widthMm);
+  }
+  return true;
+}
+function tryNativeTextDetect(){
+  if(!state.readFromPhoto||!state.photo)return;
+  var status=$("read-code-status");
+  if(!("TextDetector" in window)||typeof createImageBitmap!=="function"){
+    status.textContent="No problem — we will read the code and size from your photo ourselves. The size fields below are optional.";
+    return;
+  }
+  status.textContent="Reading the code and size from your photo…";
+  fetch(state.photo.dataUrl).then(function(r){return r.blob()}).then(createImageBitmap).then(function(bmp){
+    return new window.TextDetector().detect(bmp);
+  }).then(function(blocks){
+    var text=(blocks||[]).map(function(b){return b.rawValue||""}).join(" ");
+    if(applyDetected(parseCodeSizeText(text),text)){
+      status.textContent="Found in your photo: "+[state.detectedCode?("CODE: "+state.detectedCode):null,state.detectedSizeText].filter(Boolean).join(" · ")+" — filled in below, please check and edit if needed.";
+      renderSizes();
+    }else{
+      status.textContent="We could not read it automatically here — no problem, we will read the code and size from your photo ourselves. The size fields below are optional.";
+    }
+    refresh();
+  }).catch(function(){
+    status.textContent="No problem — we will read the code and size from your photo ourselves. The size fields below are optional.";
+    refresh();
+  });
+}
+window.__studioReadCode={parse:parseCodeSizeText,apply:function(text){var ok=applyDetected(parseCodeSizeText(text),text);renderSizes();refresh();return ok}};
 
 /* ---------- photo: client compress max 1280px, canvas re-encode strips EXIF ---------- */
 function setPhotoUI(){
@@ -279,12 +338,14 @@ $("photo-input").addEventListener("change",function(ev){
     var c=document.createElement("canvas");c.width=w;c.height=h;
     c.getContext("2d").drawImage(img,0,0,w,h);
     state.photo={name:file.name,width:w,height:h,dataUrl:c.toDataURL("image/jpeg",0.85)};
-    setPhotoUI();refresh();
+    state.detectedCode=null;state.detectedSizeText=null;
+    setPhotoUI();refresh();tryNativeTextDetect();
   };
   img.onerror=function(){URL.revokeObjectURL(url)};
   img.src=url;
 });
-$("photo-remove").addEventListener("click",function(){state.photo=null;setPhotoUI();refresh()});
+$("photo-remove").addEventListener("click",function(){state.photo=null;state.detectedCode=null;state.detectedSizeText=null;$("read-code-status").textContent="";setPhotoUI();refresh()});
+$("read-from-photo").addEventListener("change",function(){state.readFromPhoto=$("read-from-photo").checked;if(state.readFromPhoto){tryNativeTextDetect()}else{$("read-code-status").textContent=""}refresh()});
 
 /* ---------- sketch canvas (Konva, vendored, this page only) ---------- */
 var wrap=$("sketch-wrap");
@@ -776,7 +837,9 @@ $("count-plus").addEventListener("click",function(){if(state.count<6){state.coun
 /* ---------- summary + validation ---------- */
 function valid(){
   var base=sizeMm(0);
+  if(state.readFromPhoto&&!state.photo)return{ok:false,msg:"Add the reference photo with the code and size on it, or untick \u201cRead code & size from this photo\u201d."};
   if(!state.photo&&!hasSketch())return{ok:false,msg:"Add a reference photo or draw a quick sketch to continue."};
+  if(state.readFromPhoto&&state.photo)return{ok:true,msg:""};
   if(base.length==null&&base.width==null)return{ok:false,msg:"Enter Size 1 length and/or width in millimetres."};
   for(var i=1;i<state.count;i++){var m=sizeMm(i);
     if(m.length==null&&m.width==null)return{ok:false,msg:"Size "+(i+1)+" needs a scale % or manual millimetres."}}
@@ -795,9 +858,15 @@ function refresh(){
   /* summary sizes table */
   var rows="";
   for(var j=0;j<state.count;j++){var mm=sizeMm(j),s=state.sizes[j];
-    rows+="<tr><td>Size "+(j+1)+"</td><td>"+fmt(mm.length)+" mm</td><td>"+fmt(mm.width)+" mm</td><td>"
-      +(j===0?"Exact":(s.mode==="scale"?(s.scale||"0")+"% of Size 1":"Manual"))+"</td></tr>"}
+    var fromPhoto=state.readFromPhoto&&mm.length==null&&mm.width==null;
+    rows+="<tr><td>Size "+(j+1)+"</td><td>"+(fromPhoto?"From photo":fmt(mm.length)+" mm")+"</td><td>"+(fromPhoto?"From photo":fmt(mm.width)+" mm")+"</td><td>"
+      +(fromPhoto?"Read from photo":(j===0?"Exact":(s.mode==="scale"?(s.scale||"0")+"% of Size 1":"Manual")))+"</td></tr>"}
   $("summary-sizes").innerHTML='<table class="sizes"><thead><tr><th>Size</th><th>Length</th><th>Width</th><th>How</th></tr></thead><tbody>'+rows+"</tbody></table>";
+  var opt=state.readFromPhoto;
+  $("sizes-badge").textContent=opt?"Optional":"Required";
+  $("sizes-hint").textContent=opt
+    ?"Optional — we will read the size from your photo. Just choose how many sizes you need (1 to 6); you may still type exact millimetres if you know them."
+    :"How many sizes of this cutter do you need? Size 1 is your main size in exact millimetres; extra sizes can scale from it by percent or be set manually.";
   var v=valid();
   $("generate").disabled=!v.ok;
   $("valid-hint").textContent=v.ok?"":v.msg;
@@ -814,14 +883,19 @@ $("generate").addEventListener("click",function(){
     referencePhoto:state.photo?{attachedInChat:true,widthPx:state.photo.width,heightPx:state.photo.height}:null,
     sketch:hasSketch()?{attachedInChat:true,strokes:counts().total,objects:counts().total,
       cutEdgeStrokes:counts().cut,patternStrokes:counts().pattern}:null,
-    notes:state.notes.trim()||null,keepRatio:state.keepRatio,sizes:sizes,
+    notes:state.notes.trim()||null,keepRatio:state.keepRatio,sizeCount:state.count,
+    readCodeAndSizeFromPhoto:!!state.readFromPhoto,detectedCode:state.detectedCode||null,detectedSize:state.detectedSizeText||null,sizes:sizes,
     phase1:"Rotating 3D preview before payment; no instant STL download."};
   var lines=["Hello Artman Studio, I would like a custom cutter design.",""];
   lines.push("Reference photo: "+(state.photo?"yes — I will attach it in this chat":"no"));
+  if(state.readFromPhoto)lines.push("Read code & size from this photo: yes"+(state.detectedCode?(" (CODE: "+state.detectedCode+")"):"")+(state.detectedSizeText?(" ("+state.detectedSizeText+")"):""));
+  lines.push("Number of sizes: "+state.count);
   lines.push("Quick sketch: "+(hasSketch()?"yes — I will attach the sketch image in this chat":"no"));
   if(req.notes)lines.push("Design notes: "+req.notes);
   lines.push("","Sizes:");
-  sizes.forEach(function(s){lines.push("- Size "+s.n+": "+fmt(s.lengthMm)+" x "+fmt(s.widthMm)+" mm"
+  sizes.forEach(function(s){
+    if(state.readFromPhoto&&s.lengthMm==null&&s.widthMm==null){lines.push("- Size "+s.n+": size from photo"+(s.scalePercent!=null?" ("+s.scalePercent+"% of Size 1)":""));return}
+    lines.push("- Size "+s.n+": "+fmt(s.lengthMm)+" x "+fmt(s.widthMm)+" mm"
     +(s.scalePercent!=null?" ("+s.scalePercent+"% of Size 1)":""))});
   lines.push("","I understand I will see a rotating 3D preview before payment.");
   var summary=lines.join("\n");
@@ -850,6 +924,7 @@ $("edit-btn").addEventListener("click",function(){
 /* ---------- init (restore draft) ---------- */
 loadDraft();
 ensureSizes();
+$("read-from-photo").checked=!!state.readFromPhoto;
 $("notes").value=state.notes||"";
 setPhotoUI();
 if(state.sketchJson)restore(state.sketchJson);
@@ -873,6 +948,6 @@ document.querySelectorAll('.menu a').forEach(a=>a.addEventListener('click',()=>{
 document.addEventListener('click',e=>{const m=document.querySelector('.menu'),b=document.querySelector('.menu-btn');if(m.classList.contains('open')&&!m.contains(e.target)&&!b.contains(e.target)){m.classList.remove('open');b.classList.remove('open');b.setAttribute('aria-expanded','false');}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.querySelector('.menu').classList.remove('open');document.querySelector('.menu-btn').classList.remove('open');document.querySelector('.menu-btn').setAttribute('aria-expanded','false');}});
 </script>
-<script src="artman-app.js?v=clean20270101" defer></script>
+<script src="artman-app.js?v=readcode20270101" defer></script>
 <script type="speculationrules">{"prerender":[{"where":{"href_matches":["index.html","cutters.html","singles.html","cart.html","qa.html"]},"eagerness":"moderate"}]}</script></body>
 </html>
