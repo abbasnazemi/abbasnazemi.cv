@@ -7,7 +7,7 @@
 <meta property="og:description" content="Send a reference photo or a quick sketch, choose your sizes, and get a rotating 3D preview before payment.">
 <meta property="og:image" content="https://abbasnazemi.cv/artman-logo.webp">
 <meta name="theme-color" content="#060d20">
-<link rel="manifest" href="/manifest-artman-v3.webmanifest?v=logo20270101">
+<link rel="manifest" href="/manifest-artman-v3.webmanifest?v=studio20270101">
 <link rel="apple-touch-icon" href="/artman-icon-v3.svg">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -25,14 +25,14 @@
 <meta name="twitter:title" content="Custom Cutter Studio — Design Your Own Cutter | Artman Studio">
 <meta name="twitter:description" content="Send a reference photo or a quick sketch, choose your sizes, and get a rotating 3D preview before payment.">
 <meta name="twitter:image" content="https://abbasnazemi.cv/og-logo.jpg">
-<link rel="stylesheet" href="style.css?v=logo20270101">
-<link rel="stylesheet" href="artman-app.css?v=logo20270101b">
+<link rel="stylesheet" href="style.css?v=studio20270101">
+<link rel="stylesheet" href="artman-app.css?v=studio20270101">
 <style>
 /* Custom Cutter Studio (phase 1) — minimal dark matte glass, mobile-first */
 .studio-main{max-width:980px}
 .studio-intro{text-align:center;color:#c3cfe6;font-size:15.5px;line-height:1.8;max-width:640px;margin:6px auto 0}
 .studio-grid{display:grid;grid-template-columns:1fr;gap:18px;margin-top:26px;align-items:start}
-@media(min-width:900px){.studio-grid{grid-template-columns:1fr 1fr}.studio-main{max-width:1080px}}
+@media(min-width:900px){.studio-grid{grid-template-columns:1.18fr .82fr}.studio-main{max-width:1120px}}
 .studio-col{display:grid;gap:18px;min-width:0}
 .studio-card{background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.025));border:1px solid rgba(255,255,255,.10);border-radius:18px;padding:22px 20px;color:#c3cfe6;box-shadow:inset 0 1px 0 rgba(255,255,255,.10),inset 0 -1px 0 rgba(255,255,255,.03),0 14px 34px rgba(0,0,0,.28)}
 .studio-card h2{margin:0 0 6px;font-size:16px;letter-spacing:.12em;text-align:left}
@@ -47,8 +47,19 @@
 .studio-btn.small{min-height:44px;padding:8px 14px;font-size:13.5px}
 .photo-thumb{max-width:100%;max-height:300px;border-radius:14px;border:1px solid rgba(255,255,255,.14);display:block;margin:0 auto 12px}
 .photo-meta{text-align:center;font-size:13px;color:#93a7c9;margin-bottom:12px}
-.sketch-wrap{border:1px solid rgba(255,255,255,.14);border-radius:14px;overflow:hidden;background:rgba(4,9,20,.55)}
-#sketch{display:block;width:100%;aspect-ratio:4/3;touch-action:none;cursor:crosshair;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px);background-size:22px 22px}
+@media(max-width:899px){.studio-main{padding-left:8px;padding-right:8px}}
+#sec-sketch{padding:18px 8px}
+@media(min-width:900px){#sec-sketch{padding:22px 18px}}
+.sketch-wrap{position:relative;border:1px solid rgba(255,255,255,.14);border-radius:14px;overflow:hidden;background:#f7f9ff;width:100%;height:clamp(400px,62vh,560px)}
+@media(min-width:900px){.sketch-wrap{height:clamp(500px,68vh,640px)}}
+.sketch-wrap .konvajs-content{position:absolute!important;inset:0}
+.sketch-wrap canvas{touch-action:none!important;display:block}
+.tool-label{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#93a7c9;margin:14px 0 2px}
+#sec-sketch.expanded{position:fixed;inset:0;z-index:300;overflow-y:auto;border-radius:0;background:#0a1428;padding:14px 8px 28px}
+#sec-sketch.expanded .sketch-wrap{height:calc(100dvh - 248px);min-height:340px}
+#sec-sketch.expanded .hint{display:none}
+.expand-bar{display:flex;justify-content:flex-end;margin:0 0 10px}
+#tool-expand{min-width:150px}
 .tool-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .tool-btn{flex:1 1 auto;min-width:44px;min-height:44px;padding:8px 10px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#eef2fb;font:inherit;font-size:13.5px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px}
 .tool-btn[aria-pressed="true"]{border-color:#2ee6a8;background:rgba(46,230,168,.14)}
@@ -106,10 +117,41 @@ table.sizes th{color:#93a7c9;font-weight:600;font-size:12.5px;letter-spacing:.08
 </header>
 <main class="studio-main">
   <h2>Custom Cutter Studio</h2>
-  <p class="studio-intro">Your shape, made to order — from <b style="color:#2ee6a8">30 USDT</b>. Send a reference photo <em>or</em> a quick sketch, choose your sizes, and we shape it for you. A photo plus your sizes is enough; sketching and notes are optional.</p>
+  <p class="studio-intro">Your shape, made to order — from <b style="color:#2ee6a8">30 USDT</b>. Draw a quick sketch <em>or</em> send a reference photo, choose your sizes, and we shape it for you. A sketch or a photo plus your sizes is enough; notes are optional.</p>
 
   <div class="studio-grid">
     <div class="studio-col">
+      <section class="studio-card" id="sec-sketch" style="margin-top:0">
+        <h2>Quick Sketch<span class="opt">Optional</span></h2>
+        <p class="hint">Draw with your finger or mouse — start here, or add a reference photo below. <b style="color:#2ee6a8">Cut Edge</b> is the outline that cuts through the clay; <b style="color:#ff7dab">Pattern / Emboss</b> is inner detail pressed into the surface. Every shape belongs to the layer you pick.</p>
+        <div class="expand-bar"><button type="button" class="studio-btn small" id="tool-expand" aria-pressed="false">⛶ Fullscreen / Expand</button></div>
+        <div class="sketch-wrap" id="sketch-wrap"><div id="sketch" aria-label="Sketch canvas"></div></div>
+        <p class="tool-label">Layer</p>
+        <div class="tool-row" role="group" aria-label="Sketch layer">
+          <button type="button" class="tool-btn" id="tool-cut" aria-pressed="true"><span class="swatch" style="background:#2ee6a8"></span>Cut Edge</button>
+          <button type="button" class="tool-btn" id="tool-pattern" aria-pressed="false"><span class="swatch" style="background:#ff7dab"></span>Pattern / Emboss</button>
+        </div>
+        <p class="tool-label">Tools</p>
+        <div class="tool-row" role="group" aria-label="Sketch tools">
+          <button type="button" class="tool-btn" data-tool="pen" aria-pressed="true">✎ Pen</button>
+          <button type="button" class="tool-btn" data-tool="line" aria-pressed="false">╱ Line</button>
+          <button type="button" class="tool-btn" data-tool="ellipse" aria-pressed="false">◯ Circle</button>
+          <button type="button" class="tool-btn" data-tool="rect" aria-pressed="false">▭ Rectangle</button>
+          <button type="button" class="tool-btn" data-tool="triangle" aria-pressed="false">△ Triangle</button>
+          <button type="button" class="tool-btn" data-tool="star" aria-pressed="false">☆ Star</button>
+          <button type="button" class="tool-btn" data-tool="select" aria-pressed="false">↖ Select / Move</button>
+          <button type="button" class="tool-btn" data-tool="eraser" aria-pressed="false">⌫ Eraser</button>
+        </div>
+        <div class="tool-row" role="group" aria-label="Sketch actions">
+          <button type="button" class="tool-btn" id="tool-undo">↩ Undo</button>
+          <button type="button" class="tool-btn" id="tool-redo">↪ Redo</button>
+          <button type="button" class="tool-btn" id="tool-delete">Delete selected</button>
+          <button type="button" class="tool-btn" id="tool-mirror">⇋ Mirror</button>
+          <button type="button" class="tool-btn" id="tool-grid" aria-pressed="true">Grid</button>
+          <button type="button" class="tool-btn" id="tool-clear">Clear all</button>
+        </div>
+      </section>
+
       <section class="studio-card" id="sec-photo" style="margin-top:0">
         <h2>Reference Photo<span class="opt">Optional</span></h2>
         <p class="hint">Upload any photo or image of the shape you want. It is compressed on your device (max 1280px) before you send it — nothing is uploaded automatically.</p>
@@ -121,19 +163,6 @@ table.sizes th{color:#93a7c9;font-weight:600;font-size:12.5px;letter-spacing:.08
           <img id="photo-thumb" class="photo-thumb" alt="Your reference photo">
           <p class="photo-meta" id="photo-meta"></p>
           <p style="text-align:center;margin:0"><button type="button" class="studio-btn small" id="photo-remove">Remove photo</button></p>
-        </div>
-      </section>
-
-      <section class="studio-card" id="sec-sketch" style="margin-top:0">
-        <h2>Quick Sketch<span class="opt">Optional</span></h2>
-        <p class="hint">Draw with your finger or mouse. <b style="color:#2ee6a8">Cut Edge</b> is the outline that cuts through the clay; <b style="color:#ff7dab">Pattern / Emboss</b> is inner detail pressed into the surface.</p>
-        <div class="sketch-wrap"><canvas id="sketch" width="800" height="600" aria-label="Sketch canvas"></canvas></div>
-        <div class="tool-row" role="group" aria-label="Sketch tools">
-          <button type="button" class="tool-btn" id="tool-cut" aria-pressed="true"><span class="swatch" style="background:#2ee6a8"></span>Cut Edge</button>
-          <button type="button" class="tool-btn" id="tool-pattern" aria-pressed="false"><span class="swatch" style="background:#ff7dab"></span>Pattern</button>
-          <button type="button" class="tool-btn" id="tool-eraser" aria-pressed="false">Eraser</button>
-          <button type="button" class="tool-btn" id="tool-undo">Undo</button>
-          <button type="button" class="tool-btn" id="tool-clear">Clear</button>
         </div>
       </section>
 
@@ -184,12 +213,13 @@ table.sizes th{color:#93a7c9;font-weight:600;font-size:12.5px;letter-spacing:.08
 </main>
 
 <div class="name" style="text-align:center;margin-top:34px;">Abbas Nazemi</div><footer>abbasnazemi.cv · © 2026 Artman Studio — Abbas Nazemi<br>Designs are licensed, not sold.</footer>
+<script src="konva.min.js?v=studio20270101"></script>
 <script>
 (function(){
 "use strict";
 var $=function(id){return document.getElementById(id)};
 var CUT="#2ee6a8",PATTERN="#ff7dab";
-var state={photo:null,strokes:[],tool:"cut",notes:"",count:1,keepRatio:true,
+var state={photo:null,strokes:[],sketchJson:null,layer:"cut",tool:"pen",notes:"",count:1,keepRatio:true,
   sizes:[{mode:"manual",length:"",width:"",scale:""}]};
 function num(v){var n=parseFloat(v);return isFinite(n)&&n>0?n:null}
 function r1(n){return Math.round(n*10)/10}
@@ -232,45 +262,178 @@ $("photo-input").addEventListener("change",function(ev){
 });
 $("photo-remove").addEventListener("click",function(){state.photo=null;setPhotoUI();refresh()});
 
-/* ---------- sketch canvas ---------- */
-var canvas=$("sketch"),ctx=canvas.getContext("2d");
-function redraw(){
-  ctx.clearRect(0,0,canvas.width,canvas.height);
-  ctx.lineCap="round";ctx.lineJoin="round";
-  state.strokes.forEach(function(st){
-    if(st.points.length<1)return;
-    ctx.globalCompositeOperation=st.tool==="eraser"?"destination-out":"source-over";
-    ctx.strokeStyle=st.tool==="pattern"?PATTERN:CUT;
-    ctx.lineWidth=st.tool==="eraser"?34:7;
-    ctx.beginPath();
-    ctx.moveTo(st.points[0][0],st.points[0][1]);
-    if(st.points.length===1)ctx.lineTo(st.points[0][0]+0.1,st.points[0][1]+0.1);
-    for(var i=1;i<st.points.length;i++)ctx.lineTo(st.points[i][0],st.points[i][1]);
-    ctx.stroke();
-  });
-  ctx.globalCompositeOperation="source-over";
+/* ---------- sketch canvas (Konva, vendored, this page only) ---------- */
+var wrap=$("sketch-wrap");
+var stage=new Konva.Stage({container:"sketch",width:wrap.clientWidth,height:wrap.clientHeight});
+var gridLayer=new Konva.Layer({listening:false});
+var drawLayer=new Konva.Layer();
+var tr=new Konva.Transformer({rotateEnabled:true,enabledAnchors:["top-left","top-right","bottom-left","bottom-right","middle-left","middle-right","top-center","bottom-center"],anchorSize:22,anchorCornerRadius:11,borderStroke:"#38b6ff",anchorStroke:"#38b6ff",anchorFill:"#ffffff"});
+stage.add(gridLayer);stage.add(drawLayer);drawLayer.add(tr);
+function layerColor(){return state.layer==="pattern"?PATTERN:CUT}
+function drawGrid(){
+  gridLayer.destroyChildren();
+  var step=28,w=stage.width(),h=stage.height();
+  for(var x=step;x<w;x+=step)gridLayer.add(new Konva.Line({points:[x,0,x,h],stroke:"rgba(20,40,80,.10)",strokeWidth:1}));
+  for(var y=step;y<h;y+=step)gridLayer.add(new Konva.Line({points:[0,y,w,y],stroke:"rgba(20,40,80,.10)",strokeWidth:1}));
+  gridLayer.batchDraw();
 }
-function hasSketch(){return state.strokes.some(function(s){return s.tool!=="eraser"&&s.points.length>0})}
-var drawing=null;
-function pos(ev){var r=canvas.getBoundingClientRect();
-  return [Math.round((ev.clientX-r.left)*canvas.width/r.width),Math.round((ev.clientY-r.top)*canvas.height/r.height)]}
-canvas.addEventListener("pointerdown",function(ev){
-  ev.preventDefault();canvas.setPointerCapture(ev.pointerId);
-  drawing={tool:state.tool,points:[pos(ev)]};state.strokes.push(drawing);redraw();
-});
-canvas.addEventListener("pointermove",function(ev){
-  if(!drawing)return;ev.preventDefault();drawing.points.push(pos(ev));redraw();
-});
-function endStroke(){if(drawing){drawing=null;refresh()}}
-canvas.addEventListener("pointerup",endStroke);
-canvas.addEventListener("pointercancel",endStroke);
+function objects(){return drawLayer.getChildren(function(n){return n!==tr})}
+function counts(){var c={total:0,cut:0,pattern:0};objects().forEach(function(n){c.total++;if(n.getAttr("artmanLayer")==="pattern")c.pattern++;else c.cut++});return c}
+function hasSketch(){return counts().total>0}
+function serialize(){return JSON.stringify(objects().map(function(n){return n.toJSON()}))}
+function restore(json){
+  objects().forEach(function(n){n.destroy()});tr.nodes([]);
+  if(json){try{JSON.parse(json).forEach(function(o){var n=Konva.Node.create(o);wireObject(n);drawLayer.add(n)})}catch(e){}}
+  tr.moveToTop();drawLayer.batchDraw();
+}
+var history=[],future=[],restoring=false;
+function pushHistory(){if(restoring)return;history.push(serialize());if(history.length>60)history.shift();future=[]}
+function commit(){state.sketchJson=serialize();refresh()}
+function wireObject(n){
+  n.draggable(state.tool==="select");
+  n.on("transformend dragend",function(){pushHistory();commit()});
+}
+function addObject(n){n.setAttr("artmanLayer",state.layer);wireObject(n);drawLayer.add(n);tr.moveToTop();pushHistory();commit();return n}
+function selectNode(n){tr.nodes(n?[n]:[]);drawLayer.batchDraw()}
+function setLayer(l){state.layer=l;["cut","pattern"].forEach(function(k){$("tool-"+k).setAttribute("aria-pressed",String(k===l))})}
 function setTool(t){state.tool=t;
-  ["cut","pattern","eraser"].forEach(function(k){$("tool-"+k).setAttribute("aria-pressed",String(k===t))})}
-$("tool-cut").addEventListener("click",function(){setTool("cut")});
-$("tool-pattern").addEventListener("click",function(){setTool("pattern")});
-$("tool-eraser").addEventListener("click",function(){setTool("eraser")});
-$("tool-undo").addEventListener("click",function(){state.strokes.pop();redraw();refresh()});
-$("tool-clear").addEventListener("click",function(){state.strokes=[];redraw();refresh()});
+  Array.prototype.forEach.call(document.querySelectorAll("[data-tool]"),function(b){b.setAttribute("aria-pressed",String(b.dataset.tool===t))});
+  objects().forEach(function(n){n.draggable(t==="select")});
+  if(t!=="select")selectNode(null);
+  stage.container().style.cursor=t==="select"?"default":"crosshair";
+}
+$("tool-cut").addEventListener("click",function(){setLayer("cut")});
+$("tool-pattern").addEventListener("click",function(){setLayer("pattern")});
+Array.prototype.forEach.call(document.querySelectorAll("[data-tool]"),function(b){
+  b.addEventListener("click",function(){setTool(b.dataset.tool)})});
+var drawing=null,startPos=null;
+function pointerPos(){return stage.getPointerPosition()}
+stage.on("mousedown touchstart",function(ev){
+  var pos=pointerPos();if(!pos)return;
+  if(state.tool==="select"){
+    if(ev.target.getParent()===tr)return; /* transformer anchor: let Konva resize/rotate */
+    if(ev.target===stage||ev.target.getLayer()===gridLayer)selectNode(null);
+    else selectNode(ev.target);
+    return;
+  }
+  if(state.tool==="eraser"){
+    if(ev.target!==stage&&ev.target.getLayer()!==gridLayer){ev.target.destroy();selectNode(null);pushHistory();commit()}
+    return;
+  }
+  ev.evt.preventDefault();
+  startPos=pos;
+  var col=layerColor(),common={stroke:col,strokeWidth:5,hitStrokeWidth:28,lineCap:"round",lineJoin:"round",fill:"rgba(0,0,0,0)"};
+  if(state.tool==="pen")drawing=new Konva.Line(Object.assign({points:[pos.x,pos.y],tension:.35},common));
+  else if(state.tool==="line")drawing=new Konva.Line(Object.assign({points:[pos.x,pos.y,pos.x,pos.y]},common));
+  else if(state.tool==="ellipse")drawing=new Konva.Ellipse(Object.assign({x:pos.x,y:pos.y,radiusX:1,radiusY:1},common));
+  else if(state.tool==="rect")drawing=new Konva.Rect(Object.assign({x:pos.x,y:pos.y,width:1,height:1,cornerRadius:4},common));
+  else if(state.tool==="triangle")drawing=new Konva.RegularPolygon(Object.assign({x:pos.x,y:pos.y,sides:3,radius:1},common));
+  else if(state.tool==="star")drawing=new Konva.Star(Object.assign({x:pos.x,y:pos.y,numPoints:5,innerRadius:1,outerRadius:2},common));
+  if(drawing){drawing.setAttr("artmanLayer",state.layer);wireObject(drawing);drawLayer.add(drawing);tr.moveToTop();drawLayer.batchDraw()}
+});
+stage.on("mousemove touchmove",function(ev){
+  if(!drawing||!startPos)return;
+  ev.evt.preventDefault();
+  var pos=pointerPos();if(!pos)return;
+  var dx=pos.x-startPos.x,dy=pos.y-startPos.y;
+  if(state.tool==="pen")drawing.points(drawing.points().concat([pos.x,pos.y]));
+  else if(state.tool==="line")drawing.points([startPos.x,startPos.y,pos.x,pos.y]);
+  else if(state.tool==="ellipse"){drawing.x((startPos.x+pos.x)/2);drawing.y((startPos.y+pos.y)/2);drawing.radiusX(Math.max(1,Math.abs(dx)/2));drawing.radiusY(Math.max(1,Math.abs(dy)/2))}
+  else if(state.tool==="rect"){drawing.x(Math.min(startPos.x,pos.x));drawing.y(Math.min(startPos.y,pos.y));drawing.width(Math.max(1,Math.abs(dx)));drawing.height(Math.max(1,Math.abs(dy)))}
+  else if(state.tool==="triangle")drawing.radius(Math.max(2,Math.hypot(dx,dy)));
+  else if(state.tool==="star"){var r=Math.max(4,Math.hypot(dx,dy));drawing.outerRadius(r);drawing.innerRadius(r*.48)}
+  drawLayer.batchDraw();
+});
+function endDraw(){
+  if(!drawing)return;
+  var n=drawing;drawing=null;startPos=null;
+  var tiny=(n.className==="Line"&&n.points().length<4&&Math.hypot(n.points()[2]-n.points()[0]||0,n.points()[3]-n.points()[1]||0)<3);
+  if(tiny&&state.tool!=="pen"){n.destroy();drawLayer.batchDraw();return}
+  if(state.tool==="pen"&&n.points().length===2)n.points(n.points().concat([n.points()[0]+.1,n.points()[1]+.1]));
+  pushHistory();commit();
+}
+stage.on("mouseup touchend",endDraw);
+stage.on("mouseleave",endDraw);
+$("tool-undo").addEventListener("click",function(){
+  if(history.length<2)return;future.push(history.pop());
+  restoring=true;restore(history[history.length-1]);restoring=false;commit();
+});
+$("tool-redo").addEventListener("click",function(){
+  if(!future.length)return;var next=future.pop();history.push(next);
+  restoring=true;restore(next);restoring=false;commit();
+});
+$("tool-delete").addEventListener("click",function(){
+  var sel=tr.nodes();if(!sel.length)return;
+  sel.forEach(function(n){n.destroy()});selectNode(null);pushHistory();commit();
+});
+$("tool-clear").addEventListener("click",function(){
+  if(!hasSketch())return;objects().forEach(function(n){n.destroy()});selectNode(null);pushHistory();commit();
+});
+$("tool-mirror").addEventListener("click",function(){
+  var src=objects();if(!src.length)return;
+  var w=stage.width();
+  src.forEach(function(n){
+    var copy=n.clone();
+    /* mirror across vertical centre: negate x-scale about centre */
+    copy.scaleX(-(n.scaleX()||1));
+    copy.x(w-n.x());
+    if(copy.className==="Line"&&!n.getAttr("mirroredFromLine")){
+      /* freehand/line points are absolute: rebuild mirrored points instead */
+      var pts=n.points().slice();
+      for(var i=0;i<pts.length;i+=2)pts[i]=w-pts[i];
+      copy.points(pts);copy.scaleX(n.scaleX()||1);copy.x(n.x());copy.y(n.y());
+    }
+    copy.setAttr("artmanLayer",n.getAttr("artmanLayer")||"cut");
+    wireObject(copy);drawLayer.add(copy);
+  });
+  tr.moveToTop();pushHistory();commit();
+});
+$("tool-grid").addEventListener("click",function(){
+  var on=!gridLayer.visible();gridLayer.visible(on);
+  $("tool-grid").setAttribute("aria-pressed",String(on));gridLayer.batchDraw();
+});
+var expanded=false;
+function setExpanded(on){
+  expanded=on;
+  $("sec-sketch").classList.toggle("expanded",on);
+  $("tool-expand").setAttribute("aria-pressed",String(on));
+  $("tool-expand").textContent=on?"✕ Close fullscreen":"⛶ Fullscreen / Expand";
+  document.body.style.overflow=on?"hidden":"";
+  requestAnimationFrame(resizeStage);
+}
+$("tool-expand").addEventListener("click",function(){
+  var card=$("sec-sketch");
+  if(!expanded){
+    setExpanded(true);
+    if(card.requestFullscreen){var pr=card.requestFullscreen();if(pr&&pr.catch)pr.catch(function(){})}
+  }else{
+    if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen();
+    setExpanded(false);
+  }
+});
+document.addEventListener("fullscreenchange",function(){
+  if(!document.fullscreenElement&&expanded)setExpanded(false);
+  else requestAnimationFrame(resizeStage);
+});
+function resizeStage(){
+  var w=wrap.clientWidth,h=wrap.clientHeight;
+  if(w>0&&h>0&&(stage.width()!==w||stage.height()!==h)){stage.width(w);stage.height(h);drawGrid();drawLayer.batchDraw()}
+}
+if(window.ResizeObserver)new ResizeObserver(function(){resizeStage()}).observe(wrap);
+window.addEventListener("resize",resizeStage);
+function sketchDataURL(){
+  var gridWas=gridLayer.visible(),sel=tr.nodes();
+  gridLayer.visible(false);tr.nodes([]);
+  var bg=new Konva.Rect({x:0,y:0,width:stage.width(),height:stage.height(),fill:"#f7f9ff",listening:false});
+  drawLayer.add(bg);bg.moveToBottom();
+  drawLayer.batchDraw();
+  var url=stage.toDataURL({pixelRatio:2,mimeType:"image/png"});
+  bg.destroy();gridLayer.visible(gridWas);tr.nodes(sel);
+  drawLayer.batchDraw();
+  return url;
+}
+window.__artmanStudio={stage:stage,counts:counts,hasSketch:hasSketch,sketchDataURL:sketchDataURL,
+  objects:objects,selectNode:selectNode,setTool:setTool,setLayer:setLayer};
 
 /* ---------- notes ---------- */
 $("notes").addEventListener("input",function(){state.notes=$("notes").value;saveDraft()});
@@ -352,7 +515,7 @@ function refresh(){
   /* summary media */
   var media="";
   if(state.photo)media+='<figure><img src="'+state.photo.dataUrl+'" alt="Reference photo"><figcaption>Reference photo</figcaption></figure>';
-  if(hasSketch())media+='<figure><img src="'+canvas.toDataURL("image/png")+'" alt="Your sketch"><figcaption>Quick sketch</figcaption></figure>';
+  if(hasSketch())media+='<figure><img src="'+sketchDataURL()+'" alt="Your sketch"><figcaption>Quick sketch</figcaption></figure>';
   $("summary-media").innerHTML=media||'<p class="hint" style="margin:0">No photo or sketch yet — add one above.</p>';
   /* summary sizes table */
   var rows="";
@@ -374,9 +537,8 @@ $("generate").addEventListener("click",function(){
       lengthMm:m.length,widthMm:m.width}});
   var req={type:"custom-cutter-request",version:1,createdAt:new Date().toISOString(),
     referencePhoto:state.photo?{attachedInChat:true,widthPx:state.photo.width,heightPx:state.photo.height}:null,
-    sketch:hasSketch()?{attachedInChat:true,strokes:state.strokes.filter(function(s){return s.tool!=="eraser"}).length,
-      cutEdgeStrokes:state.strokes.filter(function(s){return s.tool==="cut"}).length,
-      patternStrokes:state.strokes.filter(function(s){return s.tool==="pattern"}).length}:null,
+    sketch:hasSketch()?{attachedInChat:true,strokes:counts().total,objects:counts().total,
+      cutEdgeStrokes:counts().cut,patternStrokes:counts().pattern}:null,
     notes:state.notes.trim()||null,keepRatio:state.keepRatio,sizes:sizes,
     phase1:"Rotating 3D preview before payment; no instant STL download."};
   var lines=["Hello Artman Studio, I would like a custom cutter design.",""];
@@ -403,18 +565,30 @@ $("copy-btn").addEventListener("click",function(){
   else{document.execCommand("copy");done()}
 });
 $("download-sketch").addEventListener("click",function(){
-  var a=document.createElement("a");a.href=canvas.toDataURL("image/png");a.download="artman-sketch.png";a.click();
+  var a=document.createElement("a");a.href=sketchDataURL();a.download="artman-sketch.png";a.click();
 });
 $("edit-btn").addEventListener("click",function(){
   $("result").hidden=true;
-  $("sec-photo").scrollIntoView({behavior:"smooth",block:"start"});
+  $("sec-sketch").scrollIntoView({behavior:"smooth",block:"start"});
 });
 
 /* ---------- init (restore draft) ---------- */
 loadDraft();
 ensureSizes();
 $("notes").value=state.notes||"";
-setPhotoUI();redraw();renderSizes();refresh();
+setPhotoUI();
+if(state.sketchJson)restore(state.sketchJson);
+else if(state.strokes&&state.strokes.length){ /* migrate phase-1 strokes */
+  state.strokes.filter(function(st){return st.tool!=="eraser"}).forEach(function(st){
+    var pts=[];st.points.forEach(function(pt){pts.push(pt[0]/800*stage.width(),pt[1]/600*stage.height())});
+    var ln=new Konva.Line({points:pts,stroke:st.tool==="pattern"?PATTERN:CUT,strokeWidth:5,lineCap:"round",lineJoin:"round",tension:.35});
+    ln.setAttr("artmanLayer",st.tool==="pattern"?"pattern":"cut");wireObject(ln);drawLayer.add(ln);
+  });tr.moveToTop();
+}
+setLayer(state.layer==="pattern"?"pattern":"cut");
+setTool(state.tool&&document.querySelector('[data-tool="'+state.tool+'"]')?state.tool:"pen");
+drawGrid();pushHistory();state.sketchJson=serialize();
+renderSizes();refresh();
 })();
 </script>
 <script>
@@ -423,6 +597,6 @@ document.querySelectorAll('.menu a').forEach(a=>a.addEventListener('click',()=>{
 document.addEventListener('click',e=>{const m=document.querySelector('.menu'),b=document.querySelector('.menu-btn');if(m.classList.contains('open')&&!m.contains(e.target)&&!b.contains(e.target)){m.classList.remove('open');b.classList.remove('open');b.setAttribute('aria-expanded','false');}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.querySelector('.menu').classList.remove('open');document.querySelector('.menu-btn').classList.remove('open');document.querySelector('.menu-btn').setAttribute('aria-expanded','false');}});
 </script>
-<script src="artman-app.js?v=logo20270101" defer></script>
+<script src="artman-app.js?v=studio20270101" defer></script>
 <script type="speculationrules">{"prerender":[{"where":{"href_matches":["index.html","cutters.html","singles.html","cart.html","qa.html"]},"eagerness":"moderate"}]}</script></body>
 </html>
