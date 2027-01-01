@@ -7,7 +7,7 @@
 <meta property="og:description" content="Send a reference photo or a quick sketch, choose your sizes, and get a rotating 3D preview before payment.">
 <meta property="og:image" content="https://abbasnazemi.cv/artman-logo.webp">
 <meta name="theme-color" content="#060d20">
-<link rel="manifest" href="/manifest-artman-v3.webmanifest?v=readcode20270101">
+<link rel="manifest" href="/manifest-artman-v3.webmanifest?v=mobilefix20270101">
 <link rel="apple-touch-icon" href="/artman-icon-v3.svg">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -25,8 +25,8 @@
 <meta name="twitter:title" content="Custom Cutter Studio — Design Your Own Cutter | Artman Studio">
 <meta name="twitter:description" content="Send a reference photo or a quick sketch, choose your sizes, and get a rotating 3D preview before payment.">
 <meta name="twitter:image" content="https://abbasnazemi.cv/og-logo.jpg">
-<link rel="stylesheet" href="style.css?v=readcode20270101">
-<link rel="stylesheet" href="artman-app.css?v=readcode20270101">
+<link rel="stylesheet" href="style.css?v=mobilefix20270101">
+<link rel="stylesheet" href="artman-app.css?v=mobilefix20270101">
 <style>
 /* Custom Cutter Studio (phase 1) — minimal dark matte glass, mobile-first */
 .studio-main{max-width:980px}
@@ -115,6 +115,21 @@ table.sizes th{color:#93a7c9;font-weight:600;font-size:12.5px;letter-spacing:.08
 .clean-arrow{flex:0 0 52px;min-height:52px;font-size:20px;border-radius:14px}
 .clean-arrow[hidden]{display:none}
 .clean-note{font-size:12.5px;color:#93a7c9;text-align:center;margin:6px 0 0}
+
+/* #638-641 mobile patch: zero CLS, clamp, destructive clear */
+html,body{overflow-x:clip}
+.studio-main,.studio-grid,.studio-col{min-width:0;max-width:100%}
+.mode-row{display:grid;grid-template-columns:1fr 1fr;width:100%;min-width:0;height:52px}
+.mode-btn{min-width:0;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sketch-wrap{margin:0!important;width:100%;box-sizing:border-box;transition:none}
+.sketch-wrap.draw-mode{margin:0!important}
+.scroll-hint{max-width:calc(100% - 24px);white-space:normal;text-align:center;line-height:1.35;opacity:1;transition:opacity .18s ease}
+.sketch-wrap.draw-mode .scroll-hint{display:block;opacity:0}
+.menu-btn,.home-icon{transition:transform .22s ease,opacity .22s ease}
+body.float-hidden .menu-btn,body.float-hidden .home-icon{transform:translateY(-84px);opacity:0;pointer-events:none}
+#tool-clear{flex:1 1 158px;background:rgba(255,77,109,.16);border-color:rgba(255,77,109,.65);color:#ffb3c2;position:relative;overflow:hidden;white-space:nowrap}
+#tool-clear::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:var(--clear-progress,0%);background:#ff4d6d;pointer-events:none}
+#tool-center{flex:0 0 118px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -151,7 +166,7 @@ table.sizes th{color:#93a7c9;font-weight:600;font-size:12.5px;letter-spacing:.08
         <div class="sketch-wrap scroll-mode" id="sketch-wrap"><div id="sketch" aria-label="Sketch canvas"></div><div class="scroll-hint" id="scroll-hint">✋ Scroll mode — tap ✏️ Start drawing to draw</div></div>
         <div class="clean-row" role="group" aria-label="Clean sketch">
           <button type="button" class="tool-btn clean-arrow" id="clean-prev" aria-label="Previous clean suggestion" hidden>←</button>
-          <button type="button" class="tool-btn clean-btn" id="tool-clean" data-clean-provider="geometric">✨ Clean Sketch / مرتب‌سازی هوشمند</button>
+          <button type="button" class="tool-btn clean-btn" id="tool-clean" data-clean-provider="geometric">✨ Clean Sketch</button>
           <button type="button" class="tool-btn clean-arrow" id="clean-next" aria-label="Next clean suggestion" hidden>→</button>
         </div>
         <p class="clean-note" id="clean-note" hidden></p>
@@ -177,7 +192,7 @@ table.sizes th{color:#93a7c9;font-weight:600;font-size:12.5px;letter-spacing:.08
           <button type="button" class="tool-btn" id="tool-delete">Delete selected</button>
           <button type="button" class="tool-btn" id="tool-mirror">⇋ Mirror</button>
           <button type="button" class="tool-btn" id="tool-grid" aria-pressed="true">Grid</button>
-          <button type="button" class="tool-btn" id="tool-clear">Clear all</button>
+          <button type="button" class="tool-btn" id="tool-center">◎ Center / Fit</button><button type="button" class="tool-btn" id="tool-clear">Clear all</button>
         </div>
       </section>
 
@@ -196,7 +211,7 @@ table.sizes th{color:#93a7c9;font-weight:600;font-size:12.5px;letter-spacing:.08
         <label class="read-code-row" for="read-from-photo">
           <input type="checkbox" id="read-from-photo">
           <span style="margin:0"><b>Read code &amp; size from this photo</b>
-          <span>استفاده از کد و اندازهٔ داخل عکس — if your photo already shows a code and size (for example CODE: CT041 · 3.5 x 4 cm), tick this and you do not need to type the sizes below. We will read them from your photo.</span></span>
+          <span>If your photo already shows a code and size (for example CODE: CT041 · 3.5 x 4 cm), tick this and you do not need to type the sizes below. We will read them from your photo.</span></span>
         </label>
         <p class="read-code-status" id="read-code-status" aria-live="polite"></p>
       </section>
@@ -374,9 +389,20 @@ function restore(json){
 var history=[],future=[],restoring=false;
 function pushHistory(){if(restoring)return;history.push(serialize());if(history.length>60)history.shift();future=[]}
 function commit(){state.sketchJson=serialize();refresh();if(window.__cleanUI)window.__cleanUI()}
+function clampNode(n){
+  try{
+    var r=n.getClientRect({relativeTo:stage}),W=stage.width(),H=stage.height(),pad=4,dx=0,dy=0;
+    if(r.width>W-2*pad){var f=(W-2*pad)/r.width;n.scaleX((n.scaleX()||1)*f);n.scaleY((n.scaleY()||1)*f);r=n.getClientRect({relativeTo:stage})}
+    if(r.height>H-2*pad){var f2=(H-2*pad)/r.height;n.scaleX((n.scaleX()||1)*f2);n.scaleY((n.scaleY()||1)*f2);r=n.getClientRect({relativeTo:stage})}
+    if(r.x<pad)dx=pad-r.x;else if(r.x+r.width>W-pad)dx=(W-pad)-(r.x+r.width);
+    if(r.y<pad)dy=pad-r.y;else if(r.y+r.height>H-pad)dy=(H-pad)-(r.y+r.height);
+    if(dx||dy){n.x(n.x()+dx);n.y(n.y()+dy)}
+  }catch(e){}
+}
+function clampAll(){objects().forEach(clampNode);drawLayer.batchDraw()}
 function wireObject(n){
   n.draggable(state.tool==="select");
-  n.on("transformend dragend",function(){pushHistory();commit()});
+  n.on("transformend dragend",function(){clampNode(n);pushHistory();commit()});
 }
 function addObject(n){n.setAttr("artmanLayer",state.layer);wireObject(n);drawLayer.add(n);tr.moveToTop();pushHistory();commit();return n}
 function selectNode(n){tr.nodes(n?[n]:[]);drawLayer.batchDraw()}
@@ -395,6 +421,7 @@ var drawing=null,startPos=null;
 function pointerPos(){return stage.getPointerPosition()}
 stage.on("mousedown touchstart",function(ev){
   if(!drawMode)return; /* #601: scroll mode never draws */
+  if(pendingClear&&state.tool!=="select"&&state.tool!=="eraser")finalizeClear();
   var pos=pointerPos();if(!pos)return;
   if(state.tool==="select"){
     if(ev.target===stage||ev.target.getLayer()===gridLayer)selectNode(null);
@@ -435,7 +462,7 @@ function endDraw(){
   var tiny=(n.className==="Line"&&n.points().length<4&&Math.hypot(n.points()[2]-n.points()[0]||0,n.points()[3]-n.points()[1]||0)<3);
   if(tiny&&state.tool!=="pen"){n.destroy();drawLayer.batchDraw();return}
   if(state.tool==="pen"&&n.points().length===2)n.points(n.points().concat([n.points()[0]+.1,n.points()[1]+.1]));
-  pushHistory();commit();
+  clampNode(n);pushHistory();commit();
 }
 stage.on("mouseup touchend",endDraw);
 stage.on("mouseleave",endDraw);
@@ -451,8 +478,44 @@ $("tool-delete").addEventListener("click",function(){
   var sel=tr.nodes();if(!sel.length)return;
   sel.forEach(function(n){n.destroy()});selectNode(null);pushHistory();commit();
 });
+var pendingClear=null;
+function clearBtnReset(){var b=$("tool-clear");b.textContent="Clear all";b.style.setProperty("--clear-progress","0%")}
+function finalizeClear(){
+  if(!pendingClear)return;clearInterval(pendingClear.timer);pendingClear=null;clearBtnReset();
+  cleanState=null;pushHistory();commit();
+}
 $("tool-clear").addEventListener("click",function(){
-  if(!hasSketch())return;objects().forEach(function(n){n.destroy()});selectNode(null);pushHistory();commit();
+  if(pendingClear){
+    var json=pendingClear.json;clearInterval(pendingClear.timer);pendingClear=null;clearBtnReset();
+    restoring=true;restore(json);restoring=false;clampAll();commit();return;
+  }
+  if(!hasSketch())return;
+  var saved=serialize();
+  objects().forEach(function(n){n.destroy()});selectNode(null);drawLayer.batchDraw();
+  var deadline=Date.now()+10000;
+  pendingClear={json:saved,timer:setInterval(function(){
+    var left=Math.max(0,deadline-Date.now());
+    var b=$("tool-clear");
+    b.textContent="Undo Clear ("+Math.ceil(left/1000)+"s)";
+    b.style.setProperty("--clear-progress",(left/100)+"%");
+    if(left<=0)finalizeClear();
+  },100)};
+  var b0=$("tool-clear");b0.textContent="Undo Clear (10s)";b0.style.setProperty("--clear-progress","100%");
+  refresh();
+});
+$("tool-center").addEventListener("click",function(){
+  var objs=objects();if(!objs.length)return;
+  var minX=1e9,minY=1e9,maxX=-1e9,maxY=-1e9;
+  objs.forEach(function(n){var r=n.getClientRect({relativeTo:stage});
+    minX=Math.min(minX,r.x);minY=Math.min(minY,r.y);maxX=Math.max(maxX,r.x+r.width);maxY=Math.max(maxY,r.y+r.height)});
+  var W=stage.width(),H=stage.height(),pad=10,bw=maxX-minX,bh=maxY-minY;
+  var f=Math.min(1,(W-2*pad)/bw,(H-2*pad)/bh);
+  var cx=(minX+maxX)/2,cy=(minY+maxY)/2;
+  objs.forEach(function(n){
+    n.scaleX((n.scaleX()||1)*f);n.scaleY((n.scaleY()||1)*f);
+    n.x(W/2+(n.x()-cx)*f);n.y(H/2+(n.y()-cy)*f);
+  });
+  clampAll();pushHistory();commit();
 });
 $("tool-mirror").addEventListener("click",function(){
   var src=objects();if(!src.length)return;
@@ -471,7 +534,7 @@ $("tool-mirror").addEventListener("click",function(){
     copy.setAttr("artmanLayer",n.getAttr("artmanLayer")||"cut");
     wireObject(copy);drawLayer.add(copy);
   });
-  tr.moveToTop();pushHistory();commit();
+  tr.moveToTop();clampAll();pushHistory();commit();
 });
 $("tool-grid").addEventListener("click",function(){
   var on=!gridLayer.visible();gridLayer.visible(on);
@@ -503,7 +566,7 @@ document.addEventListener("fullscreenchange",function(){
 });
 function resizeStage(){
   var w=wrap.clientWidth,h=wrap.clientHeight;
-  if(w>0&&h>0&&(stage.width()!==w||stage.height()!==h)){stage.width(w);stage.height(h);drawGrid();drawLayer.batchDraw()}
+  if(w>0&&h>0&&(stage.width()!==w||stage.height()!==h)){stage.width(w);stage.height(h);drawGrid();clampAll()}
 }
 if(window.ResizeObserver)new ResizeObserver(function(){resizeStage()}).observe(wrap);
 window.addEventListener("resize",resizeStage);
@@ -537,6 +600,16 @@ function setDrawMode(on){
   requestAnimationFrame(resizeStage);
 }
 $("mode-scroll").addEventListener("click",function(){setDrawMode(false)});
+(function(){
+  var ticking=false;
+  function checkFloat(){
+    ticking=false;
+    var r=document.getElementById("sec-sketch").getBoundingClientRect();
+    document.body.classList.toggle("float-hidden",r.top<80&&r.bottom>80);
+  }
+  window.addEventListener("scroll",function(){if(!ticking){ticking=true;requestAnimationFrame(checkFloat)}},{passive:true});
+  window.addEventListener("resize",checkFloat);checkFloat();
+})();
 $("mode-draw").addEventListener("click",function(){setDrawMode(true)});
 
 var CLEAN_PROVIDERS=[{id:"geometric",label:"Geometric cleanup (on-device)"}];
@@ -899,10 +972,11 @@ $("generate").addEventListener("click",function(){
     +(s.scalePercent!=null?" ("+s.scalePercent+"% of Size 1)":""))});
   lines.push("","I understand I will see a rotating 3D preview before payment.");
   var summary=lines.join("\n");
-  $("result-text").value=summary+"\n\n--- structured request (JSON) ---\n"+JSON.stringify(req,null,2);
-  $("send-wa").href="https://wa.me/989393938385?text="+encodeURIComponent(summary);
+  var fullText=summary+"\n\n--- structured request (JSON) ---\n"+JSON.stringify(req,null,2);
+  $("result-text").value=fullText;
+  $("send-wa").href="https://wa.me/989393938385?text="+encodeURIComponent(fullText);
   $("send-mail").href="mailto:hello@abbasnazemi.cv?subject="+encodeURIComponent("Custom cutter request")
-    +"&body="+encodeURIComponent(summary);
+    +"&body="+encodeURIComponent(fullText);
   $("download-sketch").hidden=!hasSketch();
   $("result").hidden=false;
   $("result").scrollIntoView({behavior:"smooth",block:"start"});
@@ -948,6 +1022,6 @@ document.querySelectorAll('.menu a').forEach(a=>a.addEventListener('click',()=>{
 document.addEventListener('click',e=>{const m=document.querySelector('.menu'),b=document.querySelector('.menu-btn');if(m.classList.contains('open')&&!m.contains(e.target)&&!b.contains(e.target)){m.classList.remove('open');b.classList.remove('open');b.setAttribute('aria-expanded','false');}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.querySelector('.menu').classList.remove('open');document.querySelector('.menu-btn').classList.remove('open');document.querySelector('.menu-btn').setAttribute('aria-expanded','false');}});
 </script>
-<script src="artman-app.js?v=readcode20270101" defer></script>
+<script src="artman-app.js?v=mobilefix20270101" defer></script>
 <script type="speculationrules">{"prerender":[{"where":{"href_matches":["index.html","cutters.html","singles.html","cart.html","qa.html"]},"eagerness":"moderate"}]}</script></body>
 </html>
