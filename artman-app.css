@@ -47,3 +47,9 @@ header.site-header>*:nth-child(7){animation-delay:.48s}
  header.site-header p:has(>.hero-cta){flex-wrap:nowrap!important;gap:8px!important}
  header.site-header .hero-cta{padding:12px 10px!important;font-size:14.5px!important;white-space:nowrap;min-width:0!important;flex:1 1 0;box-sizing:border-box}
 }
+
+
+/* Logo motion fix (Abbas, 1 Jan 2027): the unified header fade must not
+   mask the logo's own default motion. Green comet/star enters right-to-left
+   with fade, blue bottom-to-top, purple top-to-bottom, no rotation. */
+header.site-header>div:first-child{animation:none!important;opacity:1!important;transform:none!important}
